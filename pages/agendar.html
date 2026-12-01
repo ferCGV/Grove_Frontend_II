@@ -1,45 +1,110 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Agendar Cita</title>
-  <link rel="stylesheet" href="agendar.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Cita | GROVE</title>
+    <!-- Nota el ../ porque estamos dentro de la carpeta pages/ -->
+    <link rel="stylesheet" href="../css/agendar.css">
 </head>
 <body>
+    <header>
+        <nav id="navbar">
+            <div class="logo">
+                <img loading="lazy" src="../assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+                <h1>GROVE</h1>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Inicio</a>
+                <a href="../index.html#Servicios">Servicios</a>
+                <a href="agendar.html" class="active">Agendar</a>
+                <a href="mis-citas.html" id="nav-mis-citas" hidden>Mis citas</a>
+                <a href="/login.html" id="nav-login">Iniciar sesión</a>
+            </div>
+        </nav>
+    </header>
 
-  <form id="citaForm">
-    <h2>Agendar Cita</h2>
+    <main class="booking-wrapper">
+        <div class="booking-header">
+            <h2>Reserva tu cita</h2>
+            <p>Selecciona tu servicio, barbero y horario disponible</p>
+        </div>
 
-    <!-- Servicio -->
-    <select name="servicio" required>
-      <option value="" disabled selected>Selecciona un servicio</option>
-      <option value="corte">Corte de cabello</option>
-      <option value="barba">Barba</option>
-      <option value="limpieza">Limpieza facial</option>
-    </select>
+        <!-- Contenedor global para mostrar errores de red, 400, 409, etc. -->
+        <div id="alert-box" class="alert-box" hidden></div>
 
-    <!-- Fecha -->
-    <input type="date" name="fecha" required />
+        <!-- Contenedor principal del flujo paso a paso -->
+        <section id="booking-flow" class="booking-card">
+            
+            <!-- PASO 1: Servicios -->
+            <div class="step-section">
+                <h3><span class="step-badge">1</span> Elige un servicio</h3>
+                <div id="services-grid" class="options-grid">
+                    <p class="loading-text">Cargando servicios...</p>
+                </div>
+            </div>
 
-    <!-- Hora -->
-    <input type="time" name="hora" required />
+            <!-- PASO 2: Barberos -->
+            <div class="step-section">
+                <h3><span class="step-badge">2</span> Elige tu barbero</h3>
+                <div id="barbers-grid" class="options-grid">
+                    <p class="loading-text">Cargando barberos...</p>
+                </div>
+            </div>
 
-    <!-- Barbero -->
-    <select name="barbero" required>
-      <option value="" disabled selected>Selecciona un barbero</option>
-      <option value="juan">Alicia</option>
-      <option value="alex">Fermin</option>
-      <option value="marco">Carlos</option>
-    </select>
+            <!-- PASO 3: Fecha -->
+            <div class="step-section">
+                <h3><span class="step-badge">3</span> Elige la fecha</h3>
+                <div class="date-picker-group">
+                    <input type="date" id="fecha-input" aria-label="Selecciona fecha de cita">
+                    <small class="helper-text">Abrimos de lunes a sábado (9:00 AM - 7:00 PM). Domingos cerrado.</small>
+                </div>
+                <p id="sunday-warning" class="warning-inline" hidden>
+                    Los domingos la barbería permanece cerrada. Por favor selecciona otro día.
+                </p>
+            </div>
 
-    <!-- Botones -->
-    <div class="buttons">
-      <button type="submit">Confirmar</button>
-      <button type="button">Consultar horario de barberos</button>
-      <button type="button">Consultar horario de la barbería</button>
-    </div>
-  </form>
+            <!-- PASO 4: Horarios disponibles -->
+            <div class="step-section">
+                <h3><span class="step-badge">4</span> Elige un horario disponible</h3>
+                <div id="slots-container" class="slots-grid">
+                    <p class="placeholder-text">Selecciona servicio, barbero y fecha para ver horarios libres.</p>
+                </div>
+            </div>
 
+            <!-- PASO 5: Notas y Confirmación -->
+            <div class="step-section">
+                <h3><span class="step-badge">5</span> Notas adicionales (opcional)</h3>
+                <textarea 
+                    id="notas-input" 
+                    rows="3" 
+                    maxlength="250" 
+                    placeholder="Ej. Corte fade bajo, alergia a algún producto, etc."></textarea>
+
+                <button type="button" id="btn-confirmar" class="btn-primary" disabled>
+                    Confirmar cita
+                </button>
+            </div>
+        </section>
+
+        <!-- Vista de éxito (oculta hasta que el POST /appointments devuelva 201) -->
+        <section id="booking-success" class="booking-card success-card" hidden>
+            <div class="success-icon">✓</div>
+            <h3>¡Cita confirmada con éxito!</h3>
+            <p class="success-subtitle">Te esperamos en Grove Barbershop.</p>
+            
+            <div class="summary-box" id="cita-resumen">
+                <!-- Se llena dinámicamente con JS -->
+            </div>
+
+            <div class="success-actions">
+                <a href="mis-citas.html" class="btn-primary">Ver mis citas</a>
+                <button type="button" id="btn-nueva-cita" class="btn-secondary">Agendar otra cita</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- type="module" es indispensable para poder usar import/export -->
+    <script type="module" src="../js/agendar.js"></script>
 </body>
 </html>

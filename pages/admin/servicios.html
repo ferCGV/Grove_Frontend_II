@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Servicios | GROVE</title>
+    <!-- Estilos compartidos + estilos propios de Servicios -->
+    <link rel="stylesheet" href="../../css/admin-shared.css">
+    <link rel="stylesheet" href="../../css/admin-servicios.css">
+</head>
+<body>
+    <header>
+        <nav id="navbar">
+            <div class="logo">
+                <img loading="lazy" src="../../assets/imgs/Logogrove.jpg" alt="Logo de Grove">
+                <h1>GROVE <span class="admin-tag">ADMIN</span></h1>
+            </div>
+            <div class="nav-links">
+                <a href="adminindex.html">Panel Admin</a>
+                <a href="citas.html">Citas</a>
+                <a href="servicios.html" class="active">Servicios</a>
+                <a href="barberos.html">Barberos</a>
+                <a href="../../index.html">Ver Sitio</a>
+                <a href="#" id="btn-logout">Cerrar sesión</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-wrapper">
+        <div class="page-header">
+            <div>
+                <h2>Administración de servicios</h2>
+                <p>Crea, edita o elimina los servicios y tarifas de la barbería</p>
+            </div>
+            <button type="button" id="btn-nuevo-servicio" class="btn-primary">
+                + Nuevo servicio
+            </button>
+        </div>
+
+        <!-- Contenedor global de mensajes de éxito y error -->
+        <div id="alert-box" class="alert-box" hidden></div>
+
+        <!-- Búsqueda por nombre en el navegador -->
+        <section class="filters-panel" aria-label="Buscar servicios">
+            <div class="filter-group">
+                <label for="filtro-nombre">Buscar servicio por nombre</label>
+                <input type="search" id="filtro-nombre" placeholder="Ej. Corte clásico, Barba...">
+            </div>
+        </section>
+
+        <!-- Tabla en escritorio / Tarjetas en celular -->
+        <section class="data-container">
+            <div id="loading-indicator" class="loading-box">Verificando permisos y cargando servicios...</div>
+
+            <div id="empty-state" class="empty-box" hidden>
+                No se encontraron servicios registrados.
+            </div>
+
+            <div class="table-responsive" id="table-wrapper" hidden>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Duración</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicios-tbody">
+                        <!-- Filas generadas dinámicamente por servicios.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: Crear / Editar Servicio -->
+    <dialog id="modal-servicio" class="admin-modal">
+        <form id="form-servicio" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h3 id="modal-servicio-titulo">Nuevo servicio</h3>
+                <button type="button" class="btn-close-modal" data-close="modal-servicio">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="modal-servicio-alert" class="alert-box" hidden></div>
+
+                <div class="form-field">
+                    <label for="servicio-nombre">Nombre del servicio *</label>
+                    <input type="text" id="servicio-nombre" maxlength="100" placeholder="Ej. Corte clásico" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="servicio-descripcion">Descripción *</label>
+                    <textarea id="servicio-descripcion" rows="3" maxlength="300" placeholder="Describe qué incluye el servicio..." required></textarea>
+                </div>
+
+                <div class="form-row-two">
+                    <div class="form-field">
+                        <label for="servicio-precio">Precio ($) *</label>
+                        <input type="number" id="servicio-precio" min="0" step="0.01" placeholder="150" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="servicio-duracion">Duración (minutos) *</label>
+                        <input type="number" id="servicio-duracion" min="1" step="1" placeholder="30" required>
+                    </div>
+                </div>
+
+                <p id="duracion-sugerencia" class="duration-hint">
+                    Sugerencia: los horarios se generan cada 30 minutos (ej. 30, 60, 90), aunque puedes guardar cualquier duración entera mayor a 0.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close="modal-servicio">Cancelar</button>
+                <button type="submit" id="btn-guardar-servicio" class="btn-primary">Guardar servicio</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- MODAL COMPARTIDO: Confirmar Eliminación -->
+    <dialog id="modal-confirmar" class="admin-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirmar eliminación</h3>
+                <button type="button" class="btn-close-modal" id="btn-confirm-cancel">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+                <div id="confirm-warning" class="confirm-warning" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close="modal-confirmar">Cancelar</button>
+                <button type="button" id="btn-confirm-ok" class="btn-danger">Eliminar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="../../js/admin/servicios.js"></script>
+</body>
+</html>

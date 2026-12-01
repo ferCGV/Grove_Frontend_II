@@ -1,0 +1,371 @@
+/* css/agendar.css */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background-color: #003a26; /* Verde oscuro característico de tu login */
+    color: #1f2933;
+    min-height: 100vh;
+}
+
+/* Navbar idéntica a tu estilo */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    height: 80px;
+    padding: 10px 40px;
+    background-color: rgb(0, 47, 29);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+}
+
+.logo img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.logo h1 {
+    font-weight: 300;
+    font-size: 30px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 16px;
+    font-weight: 100;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #ffda5a;
+}
+
+/* Contenedor principal */
+.booking-wrapper {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 110px 20px 60px;
+}
+
+.booking-header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 25px;
+}
+
+.booking-header h2 {
+    font-size: 2.2rem;
+    font-weight: 400;
+    margin-bottom: 6px;
+}
+
+.booking-header p {
+    color: #d1e3dc;
+    font-weight: 300;
+}
+
+/* Tarjeta blanca inspirada en tus tarjetas de servicios */
+.booking-card {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.step-section {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.step-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.step-section h3 {
+    font-size: 1.2rem;
+    color: rgb(0, 47, 29);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.step-badge {
+    background-color: #003a26;
+    color: #ffda5a;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* Grid de tarjetas seleccionables (Servicios y Barberos) */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.option-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background-color: #f9fafb;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.option-card:hover {
+    border-color: #003a26;
+    transform: translateY(-2px);
+}
+
+.option-card.selected {
+    border-color: #003a26;
+    background-color: #ecfdf5;
+    box-shadow: 0 0 0 2px rgba(0, 58, 38, 0.15);
+}
+
+.option-card h4 {
+    font-size: 1.05rem;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.option-card p {
+    font-size: 0.88rem;
+    color: #4b5563;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.option-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #003a26;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+}
+
+/* Selector de fecha */
+.date-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 340px;
+}
+
+input[type="date"] {
+    padding: 10px 14px;
+    font-size: 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    color: #111827;
+    outline: none;
+}
+
+input[type="date"]:focus {
+    border-color: #003a26;
+}
+
+.helper-text {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.warning-inline {
+    margin-top: 10px;
+    color: #b45309;
+    background-color: #fef3c7;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    border-left: 4px solid #f59e0b;
+}
+
+/* Botones de horarios */
+.slots-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.slot-btn {
+    padding: 10px 16px;
+    border: 1.5px solid #003a26;
+    background-color: #fff;
+    color: #003a26;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.slot-btn:hover {
+    background-color: #e6f4ef;
+}
+
+.slot-btn.selected {
+    background-color: #003a26;
+    color: #ffda5a;
+    font-weight: 600;
+}
+
+/* Notas y botones de acción */
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    resize: vertical;
+    margin-bottom: 20px;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #003a26;
+}
+
+.btn-primary {
+    display: inline-block;
+    width: 100%;
+    padding: 14px;
+    background-color: #003a26;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: rgb(0, 47, 29);
+    color: #ffda5a;
+}
+
+.btn-primary:disabled {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    padding: 14px 20px;
+    background-color: transparent;
+    color: #003a26;
+    border: 2px solid #003a26;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+/* Alertas */
+.alert-box {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.alert-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-left: 5px solid #dc2626;
+}
+
+.placeholder-text,
+.loading-text {
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
+/* Tarjeta de éxito */
+.success-card {
+    text-align: center;
+}
+
+.success-icon {
+    width: 60px;
+    height: 60px;
+    background-color: #dcfce7;
+    color: #15803d;
+    font-size: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.summary-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: left;
+    line-height: 1.8;
+}
+
+.success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Responsive móvil */
+@media (max-width: 650px) {
+    nav {
+        padding: 10px 16px;
+    }
+    .logo h1 {
+        font-size: 22px;
+    }
+    .nav-links a {
+        margin-left: 12px;
+        font-size: 14px;
+    }
+    .booking-card {
+        padding: 20px;
+    }
+}

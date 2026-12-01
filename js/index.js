@@ -1,80 +1,99 @@
+const nav = document.querySelector('.nav-links');
+const register = document.querySelector('.linregister');
+const login = document.querySelector('.linlogin');
 
-const nav = document.querySelector('.nav-links')
+const CURRENT_USER_URL = 'http://127.0.0.1:8000/users/me';
 
-const register = document.querySelector('.linregister')
-const login = document.querySelector('.linlogin')
-let LogOutLink
+async function current_user() {
+    const token = localStorage.getItem('token');
 
-const CURRENT_USER_URL = 'http://127.0.0.1:8000/users/current/user'
-
-
-console.log(localStorage.getItem('token'))
-
-async function LoadPage (){
-    if (localStorage.getItem('token')){
-        let Current_User_Data = await current_user()
-        console.log(Current_User_Data)
-        const admin = isAdmin(Current_User_Data.rol)
-        
-        if (admin){
-            window.location.href='/pages/admin/adminindex.html'
-            
-        }else{
-            
-            register.style.display='none'
-            login.style.display='none'    
+    const response = await fetch(CURRENT_USER_URL, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
         }
-        LogOutLink = document.createElement('a')
-        LogOutLink.textContent = 'Cerrar Sesion'
-        LogOutLink.style.cursor='pointer'
-        nav.appendChild(LogOutLink)
+    });
 
-        LogOutLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            const confirmLogout = confirm('¿Estás seguro de que deseas cerrar tu sesión?');
-            if (confirmLogout) {
+    if (!response.ok) {
+        // Token inválido, vencido o falso: se descarta
+        localStorage.removeItem('token');
+        return null;
+    }
+
+    return await response.json();
+}
+
+function isAdmin(rol) {
+    return rol === 'admin';
+}
+
+function showGuestLinks() {
+    register.style.display = 'inline';
+    login.style.display = 'inline';
+}
+
+function addLogoutLink() {
+    const logoutLink = document.createElement('a');
+    logoutLink.textContent = 'Cerrar Sesion';
+    logoutLink.style.cursor = 'pointer';
+    nav.appendChild(logoutLink);
+
+    logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const confirmLogout = confirm('¿Estás seguro de que deseas cerrar tu sesión?');
+        if (confirmLogout) {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+    });
+}
+
+async function LoadPage() {
+    const token = localStorage.getItem('token');
+
+    if (!token || token === 'undefined') {
+        localStorage.removeItem('token');
+        showGuestLinks();
+        return;
+    }
+
+    const userData = await current_user();
+
+    if (!userData) {
+        showGuestLinks();
+        return;
+    }
+
+    if (isAdmin(userData.rol)) {
+        window.location.href = '/pages/admin/adminindex.html';
+        return;
+    }
+
+    register.style.display = 'none';
+    login.style.display = 'none';
+    addLogoutLink();
+}
+
+LoadPage();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('token');
+    const linkMisCitas = document.getElementById('nav-mis-citas');
+    const linkLogin = document.querySelector('.linlogin');
+    const linkRegister = document.querySelector('.linregister');
+
+    if (token && linkMisCitas) {
+        linkMisCitas.hidden = false;
+        // Opcional: ocultar "Registrarse" y cambiar "Iniciar sesión" si ya entró
+        if (linkRegister) linkRegister.hidden = true;
+        if (linkLogin) {
+            linkLogin.textContent = 'Cerrar sesión';
+            linkLogin.href = '#';
+            linkLogin.addEventListener('click', (e) => {
+                e.preventDefault();
                 localStorage.removeItem('token');
-                
-                setTimeout(() => {
-                    window.location.href = 'index.html'; 
-                }, 300); 
-            }
-
+                window.location.reload();
             });
-        
-    }else{
-    register.style.display='inline'
-    login.style.display='inline'
-}
-}
-
-
-
-
-
-async function current_user(){
-    const response = await fetch(CURRENT_USER_URL,{
-        method:'GET',
-        headers:{
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
-    })
-
-    const data = await response.json()
-    return data
-
-}
-
-function isAdmin(rol){
-    return rol =='admin'
-
-}
-
-
-LoadPage()
-
-
-
-
-
-
+    }
+});

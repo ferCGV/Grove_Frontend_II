@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas | GROVE</title>
+    <link rel="stylesheet" href="../css/mis-citas.css">
+</head>
+<body>
+    <header>
+        <nav id="navbar">
+            <div class="logo">
+                <img loading="lazy" src="../assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+                <h1>GROVE</h1>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html">Inicio</a>
+                <a href="../index.html#Servicios">Servicios</a>
+                <a href="agendar.html">Agendar</a>
+                <a href="mis-citas.html" class="active">Mis citas</a>
+                <a href="#" id="btn-logout">Cerrar sesión</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="appointments-wrapper">
+        <div class="page-header">
+            <div>
+                <h2>Mis citas</h2>
+                <p>Consulta el estado de tus reservaciones o cancela con anticipación</p>
+            </div>
+            <a href="agendar.html" class="btn-new-booking">+ Nueva cita</a>
+        </div>
+
+        <div id="alert-box" class="alert-box" hidden></div>
+
+        <section id="appointments-list" class="appointments-grid">
+            <p class="loading-text">Cargando tus citas...</p>
+        </section>
+    </main>
+
+    <script type="module" src="../js/mis-citas.js"></script>
+</body>
+</html>

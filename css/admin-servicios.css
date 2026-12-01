@@ -1,0 +1,49 @@
+/* css/admin-servicios.css */
+
+/* Distribución en dos columnas para Precio y Duración dentro del modal */
+.form-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.price-badge {
+  font-weight: 700;
+  color: rgb(0, 47, 29);
+}
+
+.duration-badge {
+  display: inline-block;
+  background-color: #eef2f0;
+  color: #1f2937;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.desc-cell {
+  max-width: 340px;
+  color: #4b5563;
+}
+
+.duration-hint {
+  font-size: 12.5px;
+  color: #4b5563;
+  background-color: #f3f4f6;
+  padding: 8px 12px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.duration-hint.is-non-multiple {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+@media (max-width: 520px) {
+  .form-row-two {
+    grid-template-columns: 1fr;
+  }
+}

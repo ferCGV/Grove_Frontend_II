@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Barberos | GROVE</title>
+    <!-- Estilos compartidos + estilos propios de Barberos -->
+    <link rel="stylesheet" href="../../css/admin-shared.css">
+    <link rel="stylesheet" href="../../css/admin-barberos.css">
+</head>
+<body>
+    <header>
+        <nav id="navbar">
+            <div class="logo">
+                <img loading="lazy" src="../../assets/imgs/Logogrove.jpg" alt="Logo de Grove">
+                <h1>GROVE <span class="admin-tag">ADMIN</span></h1>
+            </div>
+            <div class="nav-links">
+                <a href="adminindex.html">Panel Admin</a>
+                <a href="citas.html">Citas</a>
+                <a href="servicios.html">Servicios</a>
+                <a href="barberos.html" class="active">Barberos</a>
+                <a href="../../index.html">Ver Sitio</a>
+                <a href="#" id="btn-logout">Cerrar sesión</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-wrapper">
+        <div class="page-header">
+            <div>
+                <h2>Administración de barberos</h2>
+                <p>Gestiona el equipo de barberos, sus especialidades y su disponibilidad</p>
+            </div>
+            <button type="button" id="btn-nuevo-barbero" class="btn-primary">
+                + Nuevo barbero
+            </button>
+        </div>
+
+        <!-- Contenedor global de mensajes de éxito y error -->
+        <div id="alert-box" class="alert-box" hidden></div>
+
+        <!-- Filtro por estado (en API) y búsqueda por nombre (en navegador) -->
+        <section class="filters-panel" aria-label="Filtrar barberos">
+            <div class="filter-group">
+                <label for="filtro-estado">Estado (API)</label>
+                <select id="filtro-estado">
+                    <option value="">Todos los barberos</option>
+                    <option value="true">Solo activos</option>
+                    <option value="false">Solo inactivos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtro-nombre">Buscar barbero por nombre</label>
+                <input type="search" id="filtro-nombre" placeholder="Ej. Carlos...">
+            </div>
+        </section>
+
+        <!-- Tabla en escritorio / Tarjetas en celular -->
+        <section class="data-container">
+            <div id="loading-indicator" class="loading-box">Verificando permisos y cargando barberos...</div>
+
+            <div id="empty-state" class="empty-box" hidden>
+                No se encontraron barberos.
+            </div>
+
+            <div class="table-responsive" id="table-wrapper" hidden>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Especialidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="barberos-tbody">
+                        <!-- Filas generadas dinámicamente por barberos.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: Crear / Editar Barbero -->
+    <dialog id="modal-barbero" class="admin-modal">
+        <form id="form-barbero" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h3 id="modal-barbero-titulo">Nuevo barbero</h3>
+                <button type="button" class="btn-close-modal" data-close="modal-barbero">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="modal-barbero-alert" class="alert-box" hidden></div>
+
+                <div class="form-field">
+                    <label for="barbero-nombre">Nombre del barbero *</label>
+                    <input type="text" id="barbero-nombre" maxlength="100" placeholder="Ej. Carlos Mendoza" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="barbero-especialidad">Especialidad (opcional)</label>
+                    <input type="text" id="barbero-especialidad" maxlength="120" placeholder="Ej. Fade, Barba clásica, Tijera...">
+                </div>
+
+                <label class="checkbox-field" for="barbero-activo">
+                    <input type="checkbox" id="barbero-activo" checked>
+                    <span>Barbero activo (disponible para que los clientes agenden citas)</span>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close="modal-barbero">Cancelar</button>
+                <button type="submit" id="btn-guardar-barbero" class="btn-primary">Guardar barbero</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- MODAL COMPARTIDO: Confirmar Eliminación Definitiva -->
+    <dialog id="modal-confirmar" class="admin-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirmar eliminación</h3>
+                <button type="button" class="btn-close-modal" id="btn-confirm-cancel">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+                <div id="confirm-warning" class="confirm-warning" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close="modal-confirmar">Cancelar</button>
+                <button type="button" id="btn-confirm-ok" class="btn-danger">Eliminar definitivamente</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="../../js/admin/barberos.js"></script>
+</body>
+</html>

@@ -1,11 +1,10 @@
+const API_BASE_URL = 'http://127.0.0.1:8000';
+const LOGIN_URL = `${API_BASE_URL}/auth/token`;
+
 const form = document.querySelector('.login-form');
-const LOGIN_URL = 'http://127.0.0.1:8000/users/token';
 
-
-
-export default async function LoginUser(email, password,LoginUrl) {
-   
-    const response = await fetch(LoginUrl, {
+export default async function LoginUser(email, password, loginUrl) {
+    const response = await fetch(loginUrl, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -17,21 +16,29 @@ export default async function LoginUser(email, password,LoginUrl) {
     });
 
     const data = await response.json();
-    
+
+    if (!response.ok) {
+        console.log('Error en el login:', data);
+        return false;
+    }
+
     localStorage.setItem('token', data.access_token);
-    console.log('Successful login');
-    window.location.href = 'index.html';
-        
-    
+    return true;
 }
 
 async function ConfirmLogin(e) {
     e.preventDefault();
+
     const email = document.querySelector('.email').value.trim();
     const password = document.querySelector('.password').value;
-    await LoginUser(email, password,LOGIN_URL);
-   
+
+    const loggedIn = await LoginUser(email, password, LOGIN_URL);
+
+    if (loggedIn) {
+        window.location.href = 'index.html';
+    } else {
+        alert('Correo o contraseña incorrectos');
+    }
 }
 
-
-form.addEventListener('submit',ConfirmLogin);
+form.addEventListener('submit', ConfirmLogin);

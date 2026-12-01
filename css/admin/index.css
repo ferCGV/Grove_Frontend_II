@@ -6,7 +6,7 @@
 }
 
 body {
-  background-color: #8e8e8e;
+  background-color: #016b38;
   color: rgb(255, 255, 255);
   min-height: 100vh;
 }
@@ -94,7 +94,7 @@ a{
 }
 
 .card button {
-  background-color: #9b9b9b;
+  background-color: #007655;
   color: #0f2e14;
   border: none;
   padding: 0.5rem 1rem;
