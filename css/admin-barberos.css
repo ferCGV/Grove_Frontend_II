@@ -1,50 +1,38 @@
-/* css/admin-barberos.css */
+/* css/admin-barberos.css — usa los tokens de admin-shared.css */
 
-/* Etiquetas de estado Activo / Inactivo */
-.status-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
+/* Etiquetas de estado Activo / Inactivo (la base .status-badge vive en admin-shared.css) */
 .status-activo {
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  background-color: var(--st-conf-bg);
+  color: var(--st-conf-fg);
 }
 
 .status-inactivo {
-  background-color: #f3f4f6;
-  color: #4b5563;
-  border: 1px solid #d1d5db;
+  background-color: var(--g-sage-100);
+  color: var(--g-muted);
 }
 
 .specialty-empty {
-  color: #888888;
+  color: var(--g-muted);
   font-style: italic;
 }
 
 /* Botón rápido para activar / desactivar */
 .btn-deactivate {
-  color: #b45309;
-  border-color: #b45309;
+  color: var(--st-pend-fg);
 }
 
 .btn-deactivate:hover:not(:disabled) {
-  background-color: #b45309;
-  color: #ffffff;
+  background-color: var(--st-pend-bg);
+  border-color: var(--st-pend-dot);
 }
 
 .btn-activate {
-  color: #15803d;
-  border-color: #15803d;
+  color: var(--st-conf-fg);
 }
 
 .btn-activate:hover:not(:disabled) {
-  background-color: #15803d;
-  color: #ffffff;
+  background-color: var(--st-conf-bg);
+  border-color: var(--st-conf-dot);
 }
 
 /* Checkbox de activo en el formulario */
@@ -52,17 +40,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  background-color: #f4f6f5;
-  border-radius: 6px;
+  padding: 12px 14px;
+  background-color: var(--g-sage-50);
+  border: 1px solid var(--g-border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 13.5px;
   font-weight: 500;
+  color: var(--g-text);
 }
 
 .checkbox-field input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: rgb(0, 47, 29);
+  accent-color: var(--g-forest);
   cursor: pointer;
 }

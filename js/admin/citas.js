@@ -1,6 +1,19 @@
 // js/admin/citas.js
 // Importamos el cliente HTTP compartido (dos niveles arriba: ../../js/api.js)
 import { apiFetch, requireAuth, showAlert, hideAlert } from '../api.js';
+import { escaparHTML, confirmarAccion } from './admin-common.js';
+
+// Iconos SVG en línea (trazo heredado de currentColor)
+const ICONS = {
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    done: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    cancel: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'
+};
+const icono = (nombre) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[nombre]}</svg>`;
+const fmtDia = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // Estado global de la pantalla
 const state = {
@@ -32,6 +45,7 @@ const filtroBarbero = document.getElementById('filtro-barbero');
 const filtroEstado = document.getElementById('filtro-estado');
 const filtroCliente = document.getElementById('filtro-cliente');
 const btnLimpiarFiltros = document.getElementById('btn-limpiar-filtros');
+const statusTabs = document.querySelectorAll('#status-tabs .status-tab');
 
 // Referencias Modal Reprogramar
 const modalReprogramar = document.getElementById('modal-reprogramar');
@@ -137,12 +151,8 @@ function aplicarFiltrosLocalesYRenderizar() {
     const estadoBuscado = filtroEstado.value.toLowerCase();
     const textoCliente = filtroCliente.value.trim().toLowerCase();
 
-    const citasFiltradas = state.rawAppointments.filter(cita => {
-        // Filtro por estado
-        if (estadoBuscado && cita.estado.toLowerCase() !== estadoBuscado) {
-            return false;
-        }
-
+    // 1. Filtro por cliente (afecta conteos y lista)
+    const citasPorCliente = state.rawAppointments.filter(cita => {
         // Filtro por nombre de cliente (cruzando cliente_id con usersMap)
         if (textoCliente) {
             const cliente = state.usersMap.get(cita.cliente_id);
@@ -155,12 +165,29 @@ function aplicarFiltrosLocalesYRenderizar() {
         return true;
     });
 
-    actualizarResumen(citasFiltradas);
+    // 2. Filtro por estado (solo afecta la lista; las pestañas muestran el conteo de cada estado)
+    const citasFiltradas = estadoBuscado
+        ? citasPorCliente.filter(cita => cita.estado.toLowerCase() === estadoBuscado)
+        : citasPorCliente;
+
+    sincronizarPestanas();
+    actualizarResumen(citasPorCliente);
     renderizarTabla(citasFiltradas);
 }
 
 /**
- * Actualiza los contadores superiores según las citas visibles.
+ * Marca como activa la pestaña de estado que coincide con el filtro actual.
+ */
+function sincronizarPestanas() {
+    statusTabs.forEach(tab => {
+        const activa = tab.dataset.estado === filtroEstado.value;
+        tab.classList.toggle('active', activa);
+        tab.setAttribute('aria-pressed', activa);
+    });
+}
+
+/**
+ * Actualiza los contadores de las pestañas (con el filtro de cliente aplicado).
  */
 function actualizarResumen(citas) {
     let pendientes = 0;
@@ -198,6 +225,13 @@ function renderizarTabla(citas) {
     emptyState.hidden = true;
     tableWrapper.hidden = false;
 
+    let diaActual = '';
+    const citasPorDia = new Map();
+    citas.forEach(c => {
+        const d = c.inicio.split('T')[0];
+        citasPorDia.set(d, (citasPorDia.get(d) || 0) + 1);
+    });
+
     citas.forEach(cita => {
         const cliente = state.usersMap.get(cita.cliente_id);
         const barbero = state.barbersMap.get(cita.barbero_id);
@@ -206,37 +240,74 @@ function renderizarTabla(citas) {
         const nombreCliente = cliente ? cliente.nombre : `Cliente #${cita.cliente_id}`;
         const telCliente = cliente?.telefono ? cliente.telefono : 'Sin teléfono';
         const nombreBarbero = barbero ? barbero.name : `Barbero #${cita.barbero_id}`;
-        const nombreServicio = servicio ? `${servicio.name} ($${servicio.price})` : `Servicio #${cita.servicio_id}`;
+        const nombreServicio = servicio ? servicio.name : `Servicio #${cita.servicio_id}`;
+        const precio = cita.precio ?? servicio?.price;
 
         const estadoNorm = cita.estado.toLowerCase();
         // Regla de negocio: citas canceladas o completadas no se pueden modificar
         const esModificable = estadoNorm !== 'cancelada' && estadoNorm !== 'completada';
 
+        // Separador por día (la lista ya viene ordenada por fecha)
+        const dia = cita.inicio.split('T')[0];
+        if (dia !== diaActual) {
+            diaActual = dia;
+            const total = citasPorDia.get(dia);
+            const [y, m, d] = dia.split('-').map(Number);
+            const trDia = document.createElement('tr');
+            trDia.className = 'day-row';
+            trDia.innerHTML = `
+                <td colspan="7">
+                    <span class="day-title">${escaparHTML(fmtDia.format(new Date(y, m - 1, d)))}</span>
+                    <span class="day-count">${total} cita${total === 1 ? '' : 's'}</span>
+                </td>`;
+            tbody.appendChild(trDia);
+        }
+
+        // Acción principal según el estado; el resto como botones de icono
+        let accionPrincipal = '';
+        if (estadoNorm === 'pendiente') {
+            accionPrincipal = `<button type="button" class="btn-act btn-confirm" data-action="confirmar">${icono('check')}<span>Confirmar</span></button>`;
+        } else if (estadoNorm === 'confirmada') {
+            accionPrincipal = `<button type="button" class="btn-act btn-complete" data-action="completar">${icono('done')}<span>Completar</span></button>`;
+        }
+
         const tr = document.createElement('tr');
+        tr.className = `appt-row row-${estadoNorm}`;
         tr.innerHTML = `
-            <td data-label="ID">#${cita.id}</td>
+            <td data-label="Horario" class="cell-time">
+                <div>
+                    <span class="time-start">${formatearHora(cita.inicio)}</span>
+                    <span class="time-range">hasta ${formatearHora(cita.fin)} · ${formatearFechaCorta(cita.inicio)}</span>
+                </div>
+            </td>
             <td data-label="Cliente">
-                <strong>${nombreCliente}</strong>
-                <span class="client-phone">${telCliente}</span>
+                <div class="cell-client">
+                    <span class="avatar" aria-hidden="true">${escaparHTML(iniciales(nombreCliente))}</span>
+                    <span class="client-info">
+                        <strong>${escaparHTML(nombreCliente)}</strong>
+                        <span class="client-phone">#${cita.id} · ${escaparHTML(telCliente)}</span>
+                    </span>
+                </div>
             </td>
-            <td data-label="Barbero">${nombreBarbero}</td>
-            <td data-label="Servicio">${nombreServicio}</td>
-            <td data-label="Horario">
-                ${formatearFechaCorta(cita.inicio)}
-                <span class="time-range">${formatearHora(cita.inicio)} - ${formatearHora(cita.fin)}</span>
+            <td data-label="Servicio">
+                <div>
+                    <span class="service-name">${escaparHTML(nombreServicio)}</span>
+                    ${precio != null ? `<span class="service-price">$${Number(precio).toLocaleString('es-MX')}</span>` : ''}
+                </div>
             </td>
+            <td data-label="Barbero">${escaparHTML(nombreBarbero)}</td>
             <td data-label="Estado">
-                <span class="status-badge status-${estadoNorm}">${cita.estado}</span>
+                <span class="status-badge status-${estadoNorm}">${escaparHTML(cita.estado)}</span>
             </td>
-            <td data-label="Notas" class="notes-cell">${cita.notas ? cita.notas : '—'}</td>
-            <td data-label="Acciones">
+            <td data-label="Notas" class="notes-cell" ${cita.notas ? `title="${escaparHTML(cita.notas)}"` : ''}>${cita.notas ? escaparHTML(cita.notas) : '<span class="muted">—</span>'}</td>
+            <td data-label="Acciones" class="cell-actions">
                 <div class="actions-group">
-                    ${esModificable && estadoNorm === 'pendiente' ? `<button type="button" class="btn-act btn-confirm" data-action="confirmar">Confirmar</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-complete" data-action="completar">Completar</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-reschedule" data-action="reprogramar">Reprogramar</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-notes" data-action="notas">Notas</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-cancel" data-action="cancelar">Cancelar</button>` : ''}
-                    <button type="button" class="btn-act btn-delete" data-action="eliminar">Eliminar</button>
+                    ${accionPrincipal}
+                    ${esModificable && estadoNorm === 'pendiente' ? `<button type="button" class="btn-act btn-icon" data-action="completar" title="Marcar como completada" aria-label="Completar">${icono('done')}</button>` : ''}
+                    ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="reprogramar" title="Reprogramar" aria-label="Reprogramar">${icono('calendar')}</button>` : ''}
+                    ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="notas" title="Editar notas" aria-label="Editar notas">${icono('note')}</button>` : ''}
+                    ${esModificable ? `<button type="button" class="btn-act btn-icon btn-cancel" data-action="cancelar" title="Cancelar cita" aria-label="Cancelar cita">${icono('cancel')}</button>` : ''}
+                    <button type="button" class="btn-act btn-icon btn-delete" data-action="eliminar" title="Eliminar definitivamente" aria-label="Eliminar">${icono('trash')}</button>
                 </div>
             </td>
         `;
@@ -268,7 +339,12 @@ async function manejarAccionFila(accion, cita, boton) {
     }
 
     if (accion === 'cancelar') {
-        if (!window.confirm(`¿Seguro que deseas cancelar la cita #${cita.id}?`)) return;
+        const ok = await confirmarAccion({
+            titulo: `Cancelar cita #${cita.id}`,
+            mensaje: '¿Seguro que deseas cancelar esta cita? El horario quedará libre para otros clientes.',
+            textoConfirmar: 'Cancelar cita'
+        });
+        if (!ok) return;
         await ejecutarPeticionFila(
             boton,
             () => apiFetch(`/appointments/${cita.id}/cancel`, { method: 'PATCH' }, true),
@@ -278,7 +354,13 @@ async function manejarAccionFila(accion, cita, boton) {
     }
 
     if (accion === 'eliminar') {
-        if (!window.confirm(`ATENCIÓN: ¿Eliminar definitivamente la cita #${cita.id}? Esta acción no se puede deshacer.`)) return;
+        const ok = await confirmarAccion({
+            titulo: `Eliminar cita #${cita.id}`,
+            mensaje: '¿Eliminar definitivamente esta cita?',
+            aviso: 'Esta acción no se puede deshacer.',
+            textoConfirmar: 'Eliminar definitivamente'
+        });
+        if (!ok) return;
         await ejecutarPeticionFila(
             boton,
             () => apiFetch(`/appointments/${cita.id}`, { method: 'DELETE' }, true),
@@ -526,6 +608,14 @@ function configurarEventosGlobales() {
     filtroEstado.addEventListener('change', aplicarFiltrosLocalesYRenderizar);
     filtroCliente.addEventListener('input', aplicarFiltrosLocalesYRenderizar);
 
+    // Pestañas de estado: escriben en el select y reutilizan su mismo flujo
+    statusTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            filtroEstado.value = tab.dataset.estado;
+            aplicarFiltrosLocalesYRenderizar();
+        });
+    });
+
     // Botón limpiar filtros
     btnLimpiarFiltros.addEventListener('click', () => {
         filtroFecha.value = '';
@@ -542,6 +632,13 @@ function configurarEventosGlobales() {
             if (dialog) dialog.close();
         });
     });
+}
+
+/**
+ * "Ana María López" -> "AM"
+ */
+function iniciales(nombre) {
+    return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
 }
 
 /**

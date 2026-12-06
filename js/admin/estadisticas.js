@@ -2,15 +2,17 @@
 import { apiFetch, showAlert, hideAlert } from '../api.js';
 import { verificarAccesoAdmin, configurarUIAdmin } from './admin-common.js';
 
-// Paleta Grove (igual que admin-shared.css)
+// Paleta Grove (mismos tokens que admin-shared.css)
 const COLORS = {
-    green: 'rgb(0, 47, 29)',
-    mid: '#016b38',
-    accent: '#ffda5a',
-    grid: 'rgba(0, 47, 29, 0.08)',
-    text: '#555555'
+    forest: '#003D2B',
+    forestLight: '#0E5640',
+    sage: '#A8B8A8',
+    sageDark: '#6E8270',
+    grid: 'rgba(0, 61, 43, 0.07)',
+    text: '#7A867F'
 };
-const SERVICE_SHADES = ['#002f1d', '#014d2f', '#016b38', '#1e8e4e', '#3fae6c', '#6cc48f', '#9bd8b2', '#c6ead4'];
+// Degradado de verde bosque a verde salvia para el ranking de servicios
+const SERVICE_SHADES = ['#003D2B', '#1F5844', '#3F735E', '#5F8C77', '#7FA290', '#96AF9E', '#A8B8A8', '#C3CEC3'];
 
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
 const dayFmt = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
@@ -273,7 +275,7 @@ function crearGraficas() {
     Chart.defaults.color = COLORS.text;
     Chart.defaults.animation.duration = 700;
     Chart.defaults.animation.easing = 'easeOutQuart';
-    Chart.defaults.plugins.tooltip.backgroundColor = COLORS.green;
+    Chart.defaults.plugins.tooltip.backgroundColor = COLORS.forest;
     Chart.defaults.plugins.tooltip.padding = 10;
     Chart.defaults.plugins.tooltip.cornerRadius = 8;
     Chart.defaults.plugins.tooltip.displayColors = false;
@@ -297,20 +299,20 @@ function crearGraficas() {
             datasets: [{
                 label: 'Ingresos',
                 data: [],
-                borderColor: COLORS.mid,
+                borderColor: COLORS.forest,
                 borderWidth: 2.5,
                 tension: 0.35,
                 fill: true,
                 backgroundColor: (ctx) => {
                     const { chart } = ctx;
-                    if (!chart.chartArea) return 'rgba(1, 107, 56, 0.15)';
+                    if (!chart.chartArea) return 'rgba(168, 184, 168, 0.25)';
                     const g = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
-                    g.addColorStop(0, 'rgba(1, 107, 56, 0.32)');
-                    g.addColorStop(1, 'rgba(1, 107, 56, 0)');
+                    g.addColorStop(0, 'rgba(168, 184, 168, 0.55)');
+                    g.addColorStop(1, 'rgba(168, 184, 168, 0)');
                     return g;
                 },
-                pointBackgroundColor: COLORS.accent,
-                pointBorderColor: COLORS.green,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: COLORS.forest,
                 pointBorderWidth: 1.5,
                 pointRadius: (ctx) => (ctx.chart.data.labels.length > 31 ? 0 : 3),
                 pointHoverRadius: 6
@@ -362,8 +364,8 @@ function crearGraficas() {
             datasets: [{
                 label: 'Clientes',
                 data: [],
-                backgroundColor: COLORS.mid,
-                hoverBackgroundColor: COLORS.accent,
+                backgroundColor: COLORS.sage,
+                hoverBackgroundColor: COLORS.forest,
                 borderRadius: 5,
                 maxBarThickness: 34
             }]

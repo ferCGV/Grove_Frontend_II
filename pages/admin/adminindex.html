@@ -3,62 +3,139 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Administrador - GROVE</title>
-  <link rel="stylesheet" href="/css/admin/index.css">
+  <title>Panel Administrador | GROVE</title>
+  <!-- Sistema de diseño compartido + estilos propios del inicio -->
+  <link rel="stylesheet" href="../../css/admin-shared.css">
+  <link rel="stylesheet" href="../../css/admin/index.css">
 </head>
-<body>
-  <header class="admin-header">
-    <div class="logo">
-      <img src="/assets/imgs/Logogrove.jpg" alt="GROVE Logo">
-      <span>GROVE Admin</span>
-    </div>
-    <nav class="admin-nav">
-      <a href="adminindex.html">Inicio</a>
-      <a href="estadisticas.html">Estadísticas</a>
-      <a href="clientes.html" target="_blank">Clientes</a>
-      <a href="servicios.html" target="_blank">Servicios</a>
-      <a href="barberos.html" target="_blank">Barberos</a>
-      <a href="citas.html" target="_blank">Citas</a>
-      <a class="LogOut" href="#">Cerrar sesión</a>
+<body class="home-locked">
+  <header>
+    <nav id="navbar">
+      <div class="logo">
+        <img loading="lazy" src="../../assets/imgs/Logogrove.jpg" alt="Logo de Grove">
+        <h1>GROVE <span class="admin-tag">ADMIN</span></h1>
+      </div>
+      <div class="nav-links">
+        <a href="adminindex.html" class="active">Panel Admin</a>
+        <a href="estadisticas.html">Estadísticas</a>
+        <a href="citas.html">Citas</a>
+        <a href="servicios.html">Servicios</a>
+        <a href="barberos.html">Barberos</a>
+        <a href="../../index.html">Ver Sitio</a>
+        <a class="LogOut" href="#">Cerrar sesión</a>
+      </div>
     </nav>
   </header>
 
-  <main class="admin-main">
-    <section class="welcome">
-      <h1>Bienvenido, Administrador</h1>
-      <p>Gestiona los servicios, clientes y citas desde aquí.</p>
+  <main class="admin-wrapper home-wrapper">
+    <!-- Bienvenida -->
+    <section class="home-hero">
+      <div>
+        <span class="eyebrow" id="hoy-label">Hoy</span>
+        <h2 id="saludo">Hola</h2>
+        <p>Este es el resumen de Grove para hoy.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-link btn-link-primary" href="citas.html">Ver agenda</a>
+        <a class="btn-link" href="estadisticas.html">Estadísticas</a>
+      </div>
     </section>
 
-    <section class="admin-cards">
-      <div class="card">
-        <h2>Estadísticas</h2>
-        <p>Ingresos, clientes atendidos y servicios más demandados.</p>
-        <button><a href="estadisticas.html">ver estadísticas</a></button>
-      </div>
-      <div class="card">
-        <h2>Servicios</h2>
-        <p>Agregar, eliminar o modificar servicios.</p>
-        <button><a href="servicios.html" target="_blank">ver servicios</a></button>
-      </div>
-      <div class="card">
-        <h2>Barberos</h2>
-        <p>Agregar, editar, activar o desactivar barberos.</p>
-        <button><a href="barberos.html" target="_blank">ver barberos</a></button>
-      </div>
-      <div class="card">
-        <h2>Citas</h2>
-        <p>Ver agenda de citas y asignar horarios.</p>
-        <button><a href="citas.html" target="_blank" >ver citas</a></button>
-      </div>
+    <div id="alert-box" class="alert-box" hidden></div>
+
+    <!-- Indicadores -->
+    <section class="home-kpis" aria-label="Indicadores">
+      <article class="home-kpi">
+        <span class="home-kpi-label">Citas de hoy</span>
+        <strong class="home-kpi-value" id="kpi-hoy">—</strong>
+        <span class="home-kpi-sub" id="kpi-hoy-sub">&nbsp;</span>
+      </article>
+      <article class="home-kpi">
+        <span class="home-kpi-label">Por confirmar hoy</span>
+        <strong class="home-kpi-value" id="kpi-pendientes">—</strong>
+        <span class="home-kpi-sub">Citas en estado pendiente</span>
+      </article>
+      <article class="home-kpi home-kpi-main">
+        <span class="home-kpi-label">Ingresos del mes</span>
+        <strong class="home-kpi-value" id="kpi-ingresos-mes">—</strong>
+        <span class="home-kpi-sub" id="kpi-ingresos-sub">&nbsp;</span>
+      </article>
+      <article class="home-kpi">
+        <span class="home-kpi-label">Clientes del mes</span>
+        <strong class="home-kpi-value" id="kpi-clientes-mes">—</strong>
+        <span class="home-kpi-sub">Clientes únicos atendidos</span>
+      </article>
     </section>
+
+    <div class="home-grid">
+      <!-- Agenda del día -->
+      <section class="home-panel" aria-labelledby="agenda-title">
+        <header class="panel-head">
+          <h3 id="agenda-title">Agenda de hoy</h3>
+          <a href="citas.html" class="panel-link">Ver todas &rarr;</a>
+        </header>
+        <div id="agenda-loading" class="loading-box">Cargando agenda...</div>
+        <div id="agenda-empty" class="empty-box" hidden>
+          <strong>Sin citas para hoy</strong>
+          <span>Las nuevas reservaciones aparecerán aquí.</span>
+        </div>
+        <ul class="agenda-list" id="agenda-list" hidden></ul>
+      </section>
+
+      <!-- Accesos rápidos -->
+      <section class="home-panel" aria-labelledby="modulos-title">
+        <header class="panel-head">
+          <h3 id="modulos-title">Gestión</h3>
+        </header>
+        <div class="module-list" role="navigation" aria-label="Módulos de administración">
+          <a class="module-item" href="citas.html">
+            <span class="module-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+            <span class="module-text"><strong>Citas</strong><small>Confirma, reprograma o cancela reservaciones</small></span>
+            <span class="module-chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a class="module-item" href="estadisticas.html">
+            <span class="module-icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <span class="module-text"><strong>Estadísticas</strong><small>Ingresos, clientes y servicios más pedidos</small></span>
+            <span class="module-chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a class="module-item" href="servicios.html">
+            <span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></svg></span>
+            <span class="module-text"><strong>Servicios</strong><small>Catálogo, precios y duración</small></span>
+            <span class="module-chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a class="module-item" href="barberos.html">
+            <span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <span class="module-text"><strong>Barberos</strong><small>Equipo, especialidades y disponibilidad</small></span>
+            <span class="module-chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a class="module-item" href="clientes.html">
+            <span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>
+            <span class="module-text"><strong>Clientes</strong><small>Consulta de clientes registrados</small></span>
+            <span class="module-chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+        </div>
+      </section>
+    </div>
   </main>
-</body>
-<script src="/js/admin/adminindex.js"></script>
-<script type="module">
-  // Bloquea el panel a quien no sea admin (mismo mecanismo que el resto de páginas admin)
-  import { verificarAccesoAdmin } from '/js/admin/admin-common.js';
-  verificarAccesoAdmin().catch(() => {});
-</script>
+
+  <!-- Confirmación de cierre de sesión -->
+  <dialog id="modal-confirmar" class="admin-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="confirm-title">Cerrar sesión</h3>
+        <button type="button" class="btn-close-modal" data-close="modal-confirmar" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+        <div id="confirm-warning" class="confirm-warning" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btn-confirm-cancel">Volver</button>
+        <button type="button" id="btn-confirm-ok" class="btn-primary">Cerrar sesión</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../js/admin/adminindex.js"></script>
 </body>
 </html>
-

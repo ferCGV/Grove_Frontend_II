@@ -9,13 +9,13 @@
 
 .price-badge {
   font-weight: 700;
-  color: rgb(0, 47, 29);
+  color: var(--g-forest);
 }
 
 .duration-badge {
   display: inline-block;
-  background-color: #eef2f0;
-  color: #1f2937;
+  background-color: var(--g-sage-100);
+  color: var(--g-text);
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 13px;
@@ -24,22 +24,22 @@
 
 .desc-cell {
   max-width: 340px;
-  color: #4b5563;
+  color: var(--g-text-2);
 }
 
 .duration-hint {
   font-size: 12.5px;
-  color: #4b5563;
-  background-color: #f3f4f6;
+  color: var(--g-text-2);
+  background-color: var(--g-sage-50);
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   line-height: 1.4;
 }
 
 .duration-hint.is-non-multiple {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #f59e0b;
+  background-color: var(--st-pend-bg);
+  color: var(--st-pend-fg);
+  border: 1px solid #EBD6A8;
 }
 
 @media (max-width: 520px) {

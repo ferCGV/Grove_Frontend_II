@@ -81,11 +81,15 @@ export function confirmarAccion({
     btnOk.disabled = false;
 
     return new Promise((resolve) => {
+        let resuelto = false;
         const limpiarYResolver = (resultado) => {
+            if (resuelto) return;
+            resuelto = true;
             btnOk.removeEventListener('click', onConfirm);
             btnCancel.removeEventListener('click', onCancel);
             modal.removeEventListener('cancel', onCancel);
-            modal.close();
+            modal.removeEventListener('close', onCancel);
+            if (modal.open) modal.close();
             resolve(resultado);
         };
 
@@ -95,6 +99,9 @@ export function confirmarAccion({
         btnOk.addEventListener('click', onConfirm);
         btnCancel.addEventListener('click', onCancel);
         modal.addEventListener('cancel', onCancel); // Por si cierra con la tecla ESC
+        // Cualquier otro cierre (p. ej. un botón data-close) cuenta como "cancelar";
+        // así no quedan listeners colgados que confirmen una acción vieja más tarde.
+        modal.addEventListener('close', onCancel);
 
         modal.showModal();
     });

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrar Citas | GROVE</title>
-    <!-- Dos niveles arriba (../../) porque estamos dentro de pages/admin/ -->
+    <!-- Sistema de diseño compartido + estilos propios de Citas (../../ porque estamos en pages/admin/) -->
+    <link rel="stylesheet" href="../../css/admin-shared.css">
     <link rel="stylesheet" href="../../css/admin-citas.css">
 </head>
 <body>
@@ -18,6 +19,8 @@
                 <a href="adminindex.html">Panel Admin</a>
                 <a href="estadisticas.html">Estadísticas</a>
                 <a href="citas.html" class="active">Citas</a>
+                <a href="servicios.html">Servicios</a>
+                <a href="barberos.html">Barberos</a>
                 <a href="../../index.html">Ver Sitio</a>
                 <a href="#" id="btn-logout">Cerrar sesión</a>
             </div>
@@ -27,53 +30,63 @@
     <main class="admin-wrapper">
         <div class="page-header">
             <div>
-                <h2>Administración de citas</h2>
-                <p>Gestiona, confirma, reprograma o cancela las reservaciones de la barbería</p>
+                <span class="eyebrow">Agenda</span>
+                <h2>Citas</h2>
+                <p>Confirma, completa, reprograma o cancela las reservaciones de la barbería.</p>
             </div>
         </div>
 
         <!-- Contenedor global para alertas de éxito y errores (400, 404, 409, red) -->
         <div id="alert-box" class="alert-box" hidden></div>
 
-        <!-- Barra de Resumen por Estados (se calcula sobre las citas filtradas) -->
-        <section class="stats-grid" aria-label="Resumen de citas">
-            <div class="stat-card">
-                <span class="stat-label">Total mostradas</span>
-                <strong id="stat-total" class="stat-value">0</strong>
-            </div>
-            <div class="stat-card stat-pendiente">
-                <span class="stat-label">Pendientes</span>
-                <strong id="stat-pendiente" class="stat-value">0</strong>
-            </div>
-            <div class="stat-card stat-confirmada">
-                <span class="stat-label">Confirmadas</span>
-                <strong id="stat-confirmada" class="stat-value">0</strong>
-            </div>
-            <div class="stat-card stat-completada">
-                <span class="stat-label">Completadas</span>
-                <strong id="stat-completada" class="stat-value">0</strong>
-            </div>
-            <div class="stat-card stat-cancelada">
-                <span class="stat-label">Canceladas</span>
-                <strong id="stat-cancelada" class="stat-value">0</strong>
-            </div>
+        <!-- Resumen por estado: cada pestaña también filtra la lista -->
+        <section class="status-tabs" id="status-tabs" aria-label="Filtrar por estado">
+            <button type="button" class="status-tab active" data-estado="">
+                <span class="status-tab-label">Todas</span>
+                <strong id="stat-total" class="status-tab-count">0</strong>
+            </button>
+            <button type="button" class="status-tab tab-pendiente" data-estado="pendiente">
+                <span class="status-tab-label"><i class="dot"></i>Pendientes</span>
+                <strong id="stat-pendiente" class="status-tab-count">0</strong>
+            </button>
+            <button type="button" class="status-tab tab-confirmada" data-estado="confirmada">
+                <span class="status-tab-label"><i class="dot"></i>Confirmadas</span>
+                <strong id="stat-confirmada" class="status-tab-count">0</strong>
+            </button>
+            <button type="button" class="status-tab tab-completada" data-estado="completada">
+                <span class="status-tab-label"><i class="dot"></i>Completadas</span>
+                <strong id="stat-completada" class="status-tab-count">0</strong>
+            </button>
+            <button type="button" class="status-tab tab-cancelada" data-estado="cancelada">
+                <span class="status-tab-label"><i class="dot"></i>Canceladas</span>
+                <strong id="stat-cancelada" class="status-tab-count">0</strong>
+            </button>
         </section>
 
-        <!-- Panel de Filtros -->
-        <section class="filters-panel" aria-label="Filtros de búsqueda">
+        <!-- Barra de filtros -->
+        <section class="filters-panel citas-toolbar" aria-label="Filtros de búsqueda">
+            <div class="filter-group filter-search">
+                <label for="filtro-cliente">Buscar cliente</label>
+                <div class="input-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="filtro-cliente" placeholder="Nombre del cliente...">
+                </div>
+            </div>
+
             <div class="filter-group">
-                <label for="filtro-fecha">Fecha (API)</label>
+                <label for="filtro-fecha">Fecha</label>
                 <input type="date" id="filtro-fecha">
             </div>
 
             <div class="filter-group">
-                <label for="filtro-barbero">Barbero (API)</label>
+                <label for="filtro-barbero">Barbero</label>
                 <select id="filtro-barbero">
                     <option value="">Todos los barberos</option>
                 </select>
             </div>
 
-            <div class="filter-group">
+            <!-- El estado se elige con las pestañas de arriba; el select sigue siendo la fuente del filtro -->
+            <div class="filter-group" hidden>
                 <label for="filtro-estado">Estado</label>
                 <select id="filtro-estado">
                     <option value="">Todos los estados</option>
@@ -84,11 +97,6 @@
                 </select>
             </div>
 
-            <div class="filter-group">
-                <label for="filtro-cliente">Buscar cliente</label>
-                <input type="search" id="filtro-cliente" placeholder="Nombre del cliente...">
-            </div>
-
             <div class="filter-actions">
                 <button type="button" id="btn-limpiar-filtros" class="btn-secondary">
                     Limpiar filtros
@@ -96,26 +104,26 @@
             </div>
         </section>
 
-        <!-- Contenedor de Citas: Tabla en escritorio, Tarjetas en móvil (controlado por CSS) -->
-        <section class="appointments-container">
+        <!-- Lista de citas: tabla agrupada por día en escritorio, tarjetas en móvil -->
+        <section class="data-container appointments-container">
             <div id="loading-indicator" class="loading-box">Verificando permisos y cargando citas...</div>
-            
+
             <div id="empty-state" class="empty-box" hidden>
-                No se encontraron citas con los filtros seleccionados.
+                <strong>No hay citas que coincidan</strong>
+                <span>Prueba con otra fecha, barbero o estado, o limpia los filtros.</span>
             </div>
 
             <div class="table-responsive" id="table-wrapper" hidden>
-                <table class="appointments-table">
+                <table class="admin-table appointments-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>Horario</th>
                             <th>Cliente</th>
-                            <th>Barbero</th>
                             <th>Servicio</th>
-                            <th>Fecha y Horario</th>
+                            <th>Barbero</th>
                             <th>Estado</th>
                             <th>Notas</th>
-                            <th>Acciones</th>
+                            <th class="th-actions">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="appointments-tbody">
@@ -131,20 +139,20 @@
         <form method="dialog" class="modal-content" id="form-reprogramar">
             <div class="modal-header">
                 <h3>Reprogramar cita <span id="reprog-cita-id"></span></h3>
-                <button type="button" class="btn-close-modal" data-close="modal-reprogramar">&times;</button>
+                <button type="button" class="btn-close-modal" data-close="modal-reprogramar" aria-label="Cerrar">&times;</button>
             </div>
 
-            <p id="reprog-info" class="modal-subtitle"></p>
-            <div id="reprog-alert" class="alert-box" hidden></div>
-
             <div class="modal-body">
-                <label for="reprog-fecha">Nueva fecha (Lunes a Sábado):</label>
+                <p id="reprog-info" class="modal-subtitle"></p>
+                <div id="reprog-alert" class="alert-box" hidden></div>
+
+                <label for="reprog-fecha">Nueva fecha (lunes a sábado)</label>
                 <input type="date" id="reprog-fecha" required>
                 <p id="reprog-sunday-warn" class="warning-inline" hidden>
                     Los domingos la barbería está cerrada. Elige otro día.
                 </p>
 
-                <label class="slots-label">Horarios disponibles:</label>
+                <label class="slots-label">Horarios disponibles</label>
                 <div id="reprog-slots" class="slots-grid">
                     <p class="helper-text">Selecciona una fecha válida para ver horarios libres.</p>
                 </div>
@@ -164,11 +172,11 @@
         <form method="dialog" class="modal-content" id="form-notas">
             <div class="modal-header">
                 <h3>Editar notas <span id="notas-cita-id"></span></h3>
-                <button type="button" class="btn-close-modal" data-close="modal-notas">&times;</button>
+                <button type="button" class="btn-close-modal" data-close="modal-notas" aria-label="Cerrar">&times;</button>
             </div>
 
             <div class="modal-body">
-                <label for="notas-textarea">Notas de la cita:</label>
+                <label for="notas-textarea">Notas de la cita</label>
                 <textarea id="notas-textarea" rows="4" maxlength="300" placeholder="Escribe observaciones o deja vacío para borrar notas..."></textarea>
             </div>
 
@@ -179,6 +187,24 @@
                 </button>
             </div>
         </form>
+    </dialog>
+
+    <!-- MODAL 3 (compartido): Confirmar cancelación / eliminación -->
+    <dialog id="modal-confirmar" class="admin-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirmar acción</h3>
+                <button type="button" class="btn-close-modal" data-close="modal-confirmar" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+                <div id="confirm-warning" class="confirm-warning" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="btn-confirm-cancel">Volver</button>
+                <button type="button" id="btn-confirm-ok" class="btn-danger">Confirmar</button>
+            </div>
+        </div>
     </dialog>
 
     <!-- Cargamos como módulo ES para importar desde ../../js/api.js -->
