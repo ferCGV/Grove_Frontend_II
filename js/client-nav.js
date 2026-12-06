@@ -4,6 +4,7 @@
 //      [data-guest] visible para visitantes · [data-auth] visible con sesión · [data-logout] cierra sesión.
 //    Con data-admin-redirect, un administrador se manda a su panel (comportamiento previo de index).
 import { API_BASE_URL, getToken } from './api.js';
+import './notifications.js'; // campana de notificaciones (se monta sola si hay sesión)
 
 const nav = document.querySelector('.site-nav');
 

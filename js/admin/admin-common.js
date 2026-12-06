@@ -1,5 +1,6 @@
 // js/admin/admin-common.js
 import { apiFetch, requireAuth, handleUnauthorized } from '../api.js';
+import '../notifications.js'; // campana de notificaciones en todas las páginas admin
 
 /**
  * Verifica que exista sesión activa y que el usuario tenga rol 'admin'.

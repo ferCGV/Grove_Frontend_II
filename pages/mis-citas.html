@@ -28,20 +28,56 @@
     </header>
 
     <main class="appointments-wrapper">
-        <div class="page-header">
+        <!-- Saludo personalizado (nombre desde GET /users/me) -->
+        <section class="welcome">
             <div>
-                <h2>Mis citas</h2>
-                <p>Consulta el estado de tus reservaciones o cancela con anticipación</p>
+                <span class="eyebrow">Mis citas</span>
+                <h2 id="saludo">¡Hola!</h2>
+                <p>Consulta y administra tus citas aquí.</p>
             </div>
-            <a href="agendar.html" class="btn-new-booking">+ Nueva cita</a>
-        </div>
-
-        <div id="alert-box" class="alert-box" hidden></div>
-
-        <section id="appointments-list" class="appointments-grid">
-            <p class="loading-text">Cargando tus citas...</p>
+            <a href="agendar.html" class="btn-new-booking">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Nueva cita
+            </a>
         </section>
+
+        <div id="alert-box" class="alert-box" role="status" hidden></div>
+
+        <!-- Resumen rápido -->
+        <section class="summary" id="summary" aria-label="Resumen de tus citas" hidden>
+            <div class="summary-item">
+                <span class="summary-value" id="sum-proximas">0</span>
+                <span class="summary-label">Próximas</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-value" id="sum-pendientes">0</span>
+                <span class="summary-label">Por confirmar</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-value" id="sum-completadas">0</span>
+                <span class="summary-label">Completadas</span>
+            </div>
+        </section>
+
+        <!-- Lista: próximas e historial (la llena mis-citas.js) -->
+        <div id="appointments-list" class="appointments-list" aria-live="polite">
+            <div class="appointment-card is-skeleton" aria-hidden="true"></div>
+            <div class="appointment-card is-skeleton" aria-hidden="true"></div>
+        </div>
     </main>
+
+    <!-- Confirmación de cancelación -->
+    <dialog id="modal-cancelar" class="grove-modal" aria-labelledby="cancel-title">
+        <div class="modal-content">
+            <h3 id="cancel-title">¿Cancelar esta cita?</h3>
+            <p id="cancel-detail"></p>
+            <p class="modal-hint">Recuerda que solo puedes cancelar con al menos 2 horas de anticipación.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="btn-cancel-back">Volver</button>
+                <button type="button" class="btn-danger" id="btn-cancel-ok">Sí, cancelar cita</button>
+            </div>
+        </div>
+    </dialog>
 
     <script type="module" src="../js/client-nav.js"></script>
     <script type="module" src="../js/mis-citas.js"></script>
