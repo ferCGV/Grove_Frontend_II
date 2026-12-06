@@ -41,6 +41,10 @@ const statCancelada = document.getElementById('stat-cancelada');
 
 // Controles de filtro
 const filtroFecha = document.getElementById('filtro-fecha');
+const loadMoreBox = document.getElementById('load-more');
+const loadMoreInfo = document.getElementById('load-more-info');
+const btnLoadMore = document.getElementById('btn-load-more');
+btnLoadMore.addEventListener('click', () => mostrarMasCitas());
 const filtroBarbero = document.getElementById('filtro-barbero');
 const filtroEstado = document.getElementById('filtro-estado');
 const filtroCliente = document.getElementById('filtro-cliente');
@@ -213,113 +217,138 @@ function actualizarResumen(citas) {
 /**
  * Construye las filas de la tabla. Cada <td> lleva data-label para verse como tarjeta en móvil.
  */
+// La tabla se dibuja por bloques: con un año de historial pintar miles de filas a la vez
+// deja la página pesada. Conteos, búsqueda y filtros siguen usando la lista completa.
+const FILAS_POR_BLOQUE = 100;
+const tabla = { citas: [], mostradas: 0, ultimoDia: '', citasPorDia: new Map() };
+
 function renderizarTabla(citas) {
     tbody.innerHTML = '';
+    tabla.citas = citas;
+    tabla.mostradas = 0;
+    tabla.ultimoDia = '';
 
     if (citas.length === 0) {
         tableWrapper.hidden = true;
         emptyState.hidden = false;
+        loadMoreBox.hidden = true;
         return;
     }
 
     emptyState.hidden = true;
     tableWrapper.hidden = false;
 
-    let diaActual = '';
-    const citasPorDia = new Map();
+    tabla.citasPorDia = new Map();
     citas.forEach(c => {
         const d = c.inicio.split('T')[0];
-        citasPorDia.set(d, (citasPorDia.get(d) || 0) + 1);
+        tabla.citasPorDia.set(d, (tabla.citasPorDia.get(d) || 0) + 1);
     });
 
-    citas.forEach(cita => {
-        const cliente = state.usersMap.get(cita.cliente_id);
-        const barbero = state.barbersMap.get(cita.barbero_id);
-        const servicio = state.servicesMap.get(cita.servicio_id);
+    mostrarMasCitas();
+}
 
-        const nombreCliente = cliente ? cliente.nombre : `Cliente #${cita.cliente_id}`;
-        const telCliente = cliente?.telefono ? cliente.telefono : 'Sin teléfono';
-        const nombreBarbero = barbero ? barbero.name : `Barbero #${cita.barbero_id}`;
-        const nombreServicio = servicio ? servicio.name : `Servicio #${cita.servicio_id}`;
-        const precio = cita.precio ?? servicio?.price;
+function mostrarMasCitas() {
+    const hasta = Math.min(tabla.mostradas + FILAS_POR_BLOQUE, tabla.citas.length);
+    const fragmento = document.createDocumentFragment();
+    for (let i = tabla.mostradas; i < hasta; i++) {
+        agregarFilaCita(tabla.citas[i], fragmento);
+    }
+    tbody.appendChild(fragmento);
+    tabla.mostradas = hasta;
 
-        const estadoNorm = cita.estado.toLowerCase();
-        // Regla de negocio: citas canceladas o completadas no se pueden modificar
-        const esModificable = estadoNorm !== 'cancelada' && estadoNorm !== 'completada';
+    const restantes = tabla.citas.length - hasta;
+    loadMoreBox.hidden = restantes === 0;
+    loadMoreInfo.textContent = `Mostrando ${hasta.toLocaleString('es-MX')} de ${tabla.citas.length.toLocaleString('es-MX')} citas`;
+    btnLoadMore.textContent = `Mostrar ${Math.min(FILAS_POR_BLOQUE, restantes)} más`;
+}
 
-        // Separador por día (la lista ya viene ordenada por fecha)
-        const dia = cita.inicio.split('T')[0];
-        if (dia !== diaActual) {
-            diaActual = dia;
-            const total = citasPorDia.get(dia);
-            const [y, m, d] = dia.split('-').map(Number);
-            const trDia = document.createElement('tr');
-            trDia.className = 'day-row';
-            trDia.innerHTML = `
-                <td colspan="7">
-                    <span class="day-title">${escaparHTML(fmtDia.format(new Date(y, m - 1, d)))}</span>
-                    <span class="day-count">${total} cita${total === 1 ? '' : 's'}</span>
-                </td>`;
-            tbody.appendChild(trDia);
-        }
+function agregarFilaCita(cita, destino) {
+    const cliente = state.usersMap.get(cita.cliente_id);
+    const barbero = state.barbersMap.get(cita.barbero_id);
+    const servicio = state.servicesMap.get(cita.servicio_id);
 
-        // Acción principal según el estado; el resto como botones de icono
-        let accionPrincipal = '';
-        if (estadoNorm === 'pendiente') {
-            accionPrincipal = `<button type="button" class="btn-act btn-confirm" data-action="confirmar">${icono('check')}<span>Confirmar</span></button>`;
-        } else if (estadoNorm === 'confirmada') {
-            accionPrincipal = `<button type="button" class="btn-act btn-complete" data-action="completar">${icono('done')}<span>Completar</span></button>`;
-        }
+    const nombreCliente = cliente ? cliente.nombre : `Cliente #${cita.cliente_id}`;
+    const telCliente = cliente?.telefono ? cliente.telefono : 'Sin teléfono';
+    const nombreBarbero = barbero ? barbero.name : `Barbero #${cita.barbero_id}`;
+    const nombreServicio = servicio ? servicio.name : `Servicio #${cita.servicio_id}`;
+    const precio = cita.precio ?? servicio?.price;
 
-        const tr = document.createElement('tr');
-        tr.className = `appt-row row-${estadoNorm}`;
-        tr.innerHTML = `
-            <td data-label="Horario" class="cell-time">
-                <div>
-                    <span class="time-start">${formatearHora(cita.inicio)}</span>
-                    <span class="time-range">hasta ${formatearHora(cita.fin)} · ${formatearFechaCorta(cita.inicio)}</span>
-                </div>
-            </td>
-            <td data-label="Cliente">
-                <div class="cell-client">
-                    <span class="avatar" aria-hidden="true">${escaparHTML(iniciales(nombreCliente))}</span>
-                    <span class="client-info">
-                        <strong>${escaparHTML(nombreCliente)}</strong>
-                        <span class="client-phone">#${cita.id} · ${escaparHTML(telCliente)}</span>
-                    </span>
-                </div>
-            </td>
-            <td data-label="Servicio">
-                <div>
-                    <span class="service-name">${escaparHTML(nombreServicio)}</span>
-                    ${precio != null ? `<span class="service-price">$${Number(precio).toLocaleString('es-MX')}</span>` : ''}
-                </div>
-            </td>
-            <td data-label="Barbero">${escaparHTML(nombreBarbero)}</td>
-            <td data-label="Estado">
-                <span class="status-badge status-${estadoNorm}">${escaparHTML(cita.estado)}</span>
-            </td>
-            <td data-label="Notas" class="notes-cell" ${cita.notas ? `title="${escaparHTML(cita.notas)}"` : ''}>${cita.notas ? escaparHTML(cita.notas) : '<span class="muted">—</span>'}</td>
-            <td data-label="Acciones" class="cell-actions">
-                <div class="actions-group">
-                    ${accionPrincipal}
-                    ${esModificable && estadoNorm === 'pendiente' ? `<button type="button" class="btn-act btn-icon" data-action="completar" title="Marcar como completada" aria-label="Completar">${icono('done')}</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="reprogramar" title="Reprogramar" aria-label="Reprogramar">${icono('calendar')}</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="notas" title="Editar notas" aria-label="Editar notas">${icono('note')}</button>` : ''}
-                    ${esModificable ? `<button type="button" class="btn-act btn-icon btn-cancel" data-action="cancelar" title="Cancelar cita" aria-label="Cancelar cita">${icono('cancel')}</button>` : ''}
-                    <button type="button" class="btn-act btn-icon btn-delete" data-action="eliminar" title="Eliminar definitivamente" aria-label="Eliminar">${icono('trash')}</button>
-                </div>
-            </td>
-        `;
+    const estadoNorm = cita.estado.toLowerCase();
+    // Regla de negocio: citas canceladas o completadas no se pueden modificar
+    const esModificable = estadoNorm !== 'cancelada' && estadoNorm !== 'completada';
 
-        // Asignamos eventos a los botones generados en esta fila
-        const botones = tr.querySelectorAll('button[data-action]');
-        botones.forEach(btn => {
-            btn.addEventListener('click', () => manejarAccionFila(btn.dataset.action, cita, btn));
-        });
+    // Separador por día (la lista ya viene ordenada por fecha)
+    const dia = cita.inicio.split('T')[0];
+    if (dia !== tabla.ultimoDia) {
+        tabla.ultimoDia = dia;
+        const total = tabla.citasPorDia.get(dia);
+        const [y, m, d] = dia.split('-').map(Number);
+        const trDia = document.createElement('tr');
+        trDia.className = 'day-row';
+        trDia.innerHTML = `
+            <td colspan="7">
+                <span class="day-title">${escaparHTML(fmtDia.format(new Date(y, m - 1, d)))}</span>
+                <span class="day-count">${total} cita${total === 1 ? '' : 's'}</span>
+            </td>`;
+        destino.appendChild(trDia);
+    }
 
-        tbody.appendChild(tr);
+    // Acción principal según el estado; el resto como botones de icono
+    let accionPrincipal = '';
+    if (estadoNorm === 'pendiente') {
+        accionPrincipal = `<button type="button" class="btn-act btn-confirm" data-action="confirmar">${icono('check')}<span>Confirmar</span></button>`;
+    } else if (estadoNorm === 'confirmada') {
+        accionPrincipal = `<button type="button" class="btn-act btn-complete" data-action="completar">${icono('done')}<span>Completar</span></button>`;
+    }
+
+    const tr = document.createElement('tr');
+    tr.className = `appt-row row-${estadoNorm}`;
+    tr.innerHTML = `
+        <td data-label="Horario" class="cell-time">
+            <div>
+                <span class="time-start">${formatearHora(cita.inicio)}</span>
+                <span class="time-range">hasta ${formatearHora(cita.fin)} · ${formatearFechaCorta(cita.inicio)}</span>
+            </div>
+        </td>
+        <td data-label="Cliente">
+            <div class="cell-client">
+                <span class="avatar" aria-hidden="true">${escaparHTML(iniciales(nombreCliente))}</span>
+                <span class="client-info">
+                    <strong>${escaparHTML(nombreCliente)}</strong>
+                    <span class="client-phone">#${cita.id} · ${escaparHTML(telCliente)}</span>
+                </span>
+            </div>
+        </td>
+        <td data-label="Servicio">
+            <div>
+                <span class="service-name">${escaparHTML(nombreServicio)}</span>
+                ${precio != null ? `<span class="service-price">$${Number(precio).toLocaleString('es-MX')}</span>` : ''}
+            </div>
+        </td>
+        <td data-label="Barbero">${escaparHTML(nombreBarbero)}</td>
+        <td data-label="Estado">
+            <span class="status-badge status-${estadoNorm}">${escaparHTML(cita.estado)}</span>
+        </td>
+        <td data-label="Notas" class="notes-cell" ${cita.notas ? `title="${escaparHTML(cita.notas)}"` : ''}>${cita.notas ? escaparHTML(cita.notas) : '<span class="muted">—</span>'}</td>
+        <td data-label="Acciones" class="cell-actions">
+            <div class="actions-group">
+                ${accionPrincipal}
+                ${esModificable && estadoNorm === 'pendiente' ? `<button type="button" class="btn-act btn-icon" data-action="completar" title="Marcar como completada" aria-label="Completar">${icono('done')}</button>` : ''}
+                ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="reprogramar" title="Reprogramar" aria-label="Reprogramar">${icono('calendar')}</button>` : ''}
+                ${esModificable ? `<button type="button" class="btn-act btn-icon" data-action="notas" title="Editar notas" aria-label="Editar notas">${icono('note')}</button>` : ''}
+                ${esModificable ? `<button type="button" class="btn-act btn-icon btn-cancel" data-action="cancelar" title="Cancelar cita" aria-label="Cancelar cita">${icono('cancel')}</button>` : ''}
+                <button type="button" class="btn-act btn-icon btn-delete" data-action="eliminar" title="Eliminar definitivamente" aria-label="Eliminar">${icono('trash')}</button>
+            </div>
+        </td>
+    `;
+
+    // Asignamos eventos a los botones generados en esta fila
+    const botones = tr.querySelectorAll('button[data-action]');
+    botones.forEach(btn => {
+        btn.addEventListener('click', () => manejarAccionFila(btn.dataset.action, cita, btn));
     });
+
+    destino.appendChild(tr);
 }
 
 /**
