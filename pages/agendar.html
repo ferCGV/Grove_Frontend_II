@@ -29,67 +29,138 @@
     </header>
 
     <main class="booking-wrapper">
-        <div class="booking-header">
+        <header class="booking-header">
+            <span class="eyebrow">Agendar</span>
             <h2>Reserva tu cita</h2>
-            <p>Selecciona tu servicio, barbero y horario disponible</p>
-        </div>
+            <p>Elige el servicio, tu barbero y el horario que mejor te quede. Te toma menos de un minuto.</p>
+        </header>
 
         <!-- Contenedor global para mostrar errores de red, 400, 409, etc. -->
-        <div id="alert-box" class="alert-box" hidden></div>
+        <div id="alert-box" class="alert-box" role="alert" hidden></div>
 
-        <!-- Contenedor principal del flujo paso a paso -->
-        <section id="booking-flow" class="booking-card">
-            
-            <!-- PASO 1: Servicios -->
-            <div class="step-section">
-                <h3><span class="step-badge">1</span> Elige un servicio</h3>
-                <div id="services-grid" class="options-grid">
-                    <p class="loading-text">Cargando servicios...</p>
+        <!-- Flujo de reserva: pasos (izquierda) + resumen (derecha) -->
+        <div id="booking-flow" class="booking-layout">
+            <div class="booking-steps">
+
+                <!-- PASO 1: Servicios -->
+                <section class="step-card" data-step="servicio" aria-labelledby="step1-title">
+                    <header class="step-head">
+                        <span class="step-badge" aria-hidden="true">1</span>
+                        <div>
+                            <h3 id="step1-title">Elige un servicio</h3>
+                            <p class="step-hint">Precio y duración aproximada de cada uno.</p>
+                        </div>
+                    </header>
+                    <div id="services-grid" class="options-grid services-grid">
+                        <div class="option-skeleton" aria-hidden="true"></div>
+                        <div class="option-skeleton" aria-hidden="true"></div>
+                        <div class="option-skeleton" aria-hidden="true"></div>
+                        <span class="sr-only">Cargando servicios…</span>
+                    </div>
+                </section>
+
+                <!-- PASO 2: Barberos -->
+                <section class="step-card" data-step="barbero" aria-labelledby="step2-title">
+                    <header class="step-head">
+                        <span class="step-badge" aria-hidden="true">2</span>
+                        <div>
+                            <h3 id="step2-title">Elige tu barbero</h3>
+                            <p class="step-hint">Todos nuestros barberos pueden atenderte.</p>
+                        </div>
+                    </header>
+                    <div id="barbers-grid" class="options-grid barbers-grid">
+                        <div class="option-skeleton is-short" aria-hidden="true"></div>
+                        <div class="option-skeleton is-short" aria-hidden="true"></div>
+                        <span class="sr-only">Cargando barberos…</span>
+                    </div>
+                </section>
+
+                <!-- PASO 3: Fecha -->
+                <section class="step-card" data-step="fecha" aria-labelledby="step3-title">
+                    <header class="step-head">
+                        <span class="step-badge" aria-hidden="true">3</span>
+                        <div>
+                            <h3 id="step3-title">Elige la fecha</h3>
+                            <p class="step-hint">Abrimos de lunes a sábado, de 9:00 AM a 7:00 PM.</p>
+                        </div>
+                    </header>
+                    <!-- Atajos a los próximos días hábiles (rellenan el selector de fecha) -->
+                    <div id="date-chips" class="date-chips" role="group" aria-label="Próximos días disponibles"></div>
+                    <div class="date-picker-group">
+                        <label for="fecha-input">¿Otra fecha?</label>
+                        <input type="date" id="fecha-input">
+                    </div>
+                    <p id="sunday-warning" class="info-inline" hidden>
+                        Los domingos la barbería permanece cerrada. Por favor selecciona otro día.
+                    </p>
+                </section>
+
+                <!-- PASO 4: Horarios disponibles -->
+                <section class="step-card" data-step="hora" aria-labelledby="step4-title">
+                    <header class="step-head">
+                        <span class="step-badge" aria-hidden="true">4</span>
+                        <div>
+                            <h3 id="step4-title">Elige un horario</h3>
+                            <p class="step-hint">Solo verás los horarios libres de tu barbero.</p>
+                        </div>
+                    </header>
+                    <div id="slots-container" class="slots-container" aria-live="polite">
+                        <p class="placeholder-text">Selecciona servicio, barbero y fecha para ver horarios libres.</p>
+                    </div>
+                </section>
+
+                <!-- PASO 5: Notas -->
+                <section class="step-card" aria-labelledby="step5-title">
+                    <header class="step-head">
+                        <span class="step-badge is-optional" aria-hidden="true">5</span>
+                        <div>
+                            <h3 id="step5-title">Notas para tu barbero <span class="optional-tag">Opcional</span></h3>
+                            <p class="step-hint">Cuéntanos el estilo que buscas o cualquier detalle importante.</p>
+                        </div>
+                    </header>
+                    <textarea
+                        id="notas-input"
+                        rows="3"
+                        maxlength="250"
+                        aria-labelledby="step5-title"
+                        placeholder="Ej. Corte fade bajo, alergia a algún producto, etc."></textarea>
+                </section>
+            </div>
+
+            <!-- Resumen de la reserva + confirmación -->
+            <aside class="booking-summary" aria-labelledby="summary-title">
+                <div class="summary-card">
+                    <h3 id="summary-title">Tu reserva</h3>
+                    <dl class="summary-list">
+                        <div class="summary-row" data-sum="servicio">
+                            <dt>Servicio</dt>
+                            <dd id="sum-servicio">Sin elegir</dd>
+                        </div>
+                        <div class="summary-row" data-sum="barbero">
+                            <dt>Barbero</dt>
+                            <dd id="sum-barbero">Sin elegir</dd>
+                        </div>
+                        <div class="summary-row" data-sum="fecha">
+                            <dt>Fecha</dt>
+                            <dd id="sum-fecha">Sin elegir</dd>
+                        </div>
+                        <div class="summary-row" data-sum="hora">
+                            <dt>Horario</dt>
+                            <dd id="sum-hora">Sin elegir</dd>
+                        </div>
+                    </dl>
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <strong id="sum-total">—</strong>
+                    </div>
+
+                    <button type="button" id="btn-confirmar" class="btn-primary" disabled>
+                        Confirmar cita
+                    </button>
+                    <p id="confirm-hint" class="confirm-hint" aria-live="polite">Completa los pasos para confirmar.</p>
                 </div>
-            </div>
-
-            <!-- PASO 2: Barberos -->
-            <div class="step-section">
-                <h3><span class="step-badge">2</span> Elige tu barbero</h3>
-                <div id="barbers-grid" class="options-grid">
-                    <p class="loading-text">Cargando barberos...</p>
-                </div>
-            </div>
-
-            <!-- PASO 3: Fecha -->
-            <div class="step-section">
-                <h3><span class="step-badge">3</span> Elige la fecha</h3>
-                <div class="date-picker-group">
-                    <input type="date" id="fecha-input" aria-label="Selecciona fecha de cita">
-                    <small class="helper-text">Abrimos de lunes a sábado (9:00 AM - 7:00 PM). Domingos cerrado.</small>
-                </div>
-                <p id="sunday-warning" class="warning-inline" hidden>
-                    Los domingos la barbería permanece cerrada. Por favor selecciona otro día.
-                </p>
-            </div>
-
-            <!-- PASO 4: Horarios disponibles -->
-            <div class="step-section">
-                <h3><span class="step-badge">4</span> Elige un horario disponible</h3>
-                <div id="slots-container" class="slots-grid">
-                    <p class="placeholder-text">Selecciona servicio, barbero y fecha para ver horarios libres.</p>
-                </div>
-            </div>
-
-            <!-- PASO 5: Notas y Confirmación -->
-            <div class="step-section">
-                <h3><span class="step-badge">5</span> Notas adicionales (opcional)</h3>
-                <textarea 
-                    id="notas-input" 
-                    rows="3" 
-                    maxlength="250" 
-                    placeholder="Ej. Corte fade bajo, alergia a algún producto, etc."></textarea>
-
-                <button type="button" id="btn-confirmar" class="btn-primary" disabled>
-                    Confirmar cita
-                </button>
-            </div>
-        </section>
+            </aside>
+        </div>
 
         <!-- Vista de éxito (oculta hasta que el POST /appointments devuelva 201) -->
         <section id="booking-success" class="success-card" hidden aria-labelledby="success-title" tabindex="-1">

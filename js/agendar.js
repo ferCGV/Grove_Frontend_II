@@ -29,6 +29,8 @@ const btnNuevaCita = document.getElementById('btn-nueva-cita');
 document.addEventListener('DOMContentLoaded', async () => {
     actualizarNavbarSesion();
     configurarSelectorFecha();
+    construirAtajosFecha();
+    actualizarResumenReserva();
     await Promise.all([cargarServicios(), cargarBarberos()]);
 });
 
@@ -126,22 +128,29 @@ function renderServicios() {
 
     servicesGrid.innerHTML = '';
     state.services.forEach(servicio => {
-        const card = document.createElement('div');
-        card.className = 'option-card';
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'option-card service-option';
+        card.setAttribute('aria-pressed', 'false');
         card.innerHTML = `
-            <div>
-                <h4>${servicio.name}</h4>
-                <p>${servicio.description || 'Servicio profesional de barbería.'}</p>
-            </div>
-            <div class="option-meta">
-                <span>$${servicio.price}</span>
-                <span>${servicio.duracion_minutos} min</span>
-            </div>
+            <span class="option-check" aria-hidden="true">${ICONO_CHECK}</span>
+            <span class="option-body">
+                <span class="option-title">${escaparHTML(servicio.name)}</span>
+                <span class="option-desc">${escaparHTML(servicio.description || 'Servicio profesional de barbería.')}</span>
+            </span>
+            <span class="option-meta">
+                <span class="option-price">${money.format(servicio.price)}</span>
+                <span class="option-duration">${ICONO_RELOJ}${servicio.duracion_minutos} min</span>
+            </span>
         `;
 
         card.addEventListener('click', () => {
-            document.querySelectorAll('#services-grid .option-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('#services-grid .option-card').forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
             card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
             
             state.selectedService = servicio;
             state.selectedSlotISO = ''; // Reiniciar hora porque la duración puede cambiar
@@ -171,21 +180,27 @@ function renderBarberos() {
 
     barbersGrid.innerHTML = '';
     state.barbers.forEach(barbero => {
-        const card = document.createElement('div');
-        card.className = 'option-card';
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'option-card barber-option';
+        card.setAttribute('aria-pressed', 'false');
+        const iniciales = barbero.name.split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
         card.innerHTML = `
-            <div>
-                <h4>${barbero.name}</h4>
-                <p>${barbero.especialidad ? `Especialidad: ${barbero.especialidad}` : 'Barbero profesional'}</p>
-            </div>
-            <div class="option-meta">
-                <span>Disponible</span>
-            </div>
+            <span class="barber-avatar" aria-hidden="true">${escaparHTML(iniciales)}</span>
+            <span class="option-body">
+                <span class="option-title">${escaparHTML(barbero.name)}</span>
+                <span class="option-desc">${escaparHTML(barbero.especialidad || 'Barbero profesional')}</span>
+            </span>
+            <span class="option-check" aria-hidden="true">${ICONO_CHECK}</span>
         `;
 
         card.addEventListener('click', () => {
-            document.querySelectorAll('#barbers-grid .option-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('#barbers-grid .option-card').forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
             card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
 
             state.selectedBarber = barbero;
             state.selectedSlotISO = '';
@@ -227,25 +242,44 @@ function renderHorarios(horariosISO) {
     slotsContainer.innerHTML = '';
 
     if (horariosISO.length === 0) {
-        slotsContainer.innerHTML = '<p class="warning-inline">No hay horarios libres para esta fecha con este barbero. Intenta otro día.</p>';
+        slotsContainer.innerHTML = '<p class="info-inline">No hay horarios libres para esta fecha con este barbero. Prueba otro día u otro barbero.</p>';
         return;
     }
+
+    // Agrupados en mañana y tarde para leerlos más fácil
+    const grupos = [
+        { titulo: 'Mañana', horas: horariosISO.filter(h => Number(h.split('T')[1].slice(0, 2)) < 12) },
+        { titulo: 'Tarde', horas: horariosISO.filter(h => Number(h.split('T')[1].slice(0, 2)) >= 12) }
+    ].filter(g => g.horas.length);
+    const contenedores = new Map();
+    grupos.forEach(g => {
+        const bloque = document.createElement('div');
+        bloque.className = 'slot-group';
+        bloque.innerHTML = `<span class="slot-group-title">${g.titulo} <span>${g.horas.length}</span></span><div class="slots-grid"></div>`;
+        g.horas.forEach(h => contenedores.set(h, bloque.querySelector('.slots-grid')));
+        slotsContainer.appendChild(bloque);
+    });
 
     horariosISO.forEach(isoString => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'slot-btn';
+        btn.setAttribute('aria-pressed', 'false');
         // Mostramos formato amigable (ej. 9:30 AM) pero guardamos el ISO exacto
         btn.textContent = formatearHoraAmigable(isoString);
 
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelectorAll('.slot-btn').forEach(b => {
+                b.classList.remove('selected');
+                b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
             state.selectedSlotISO = isoString; // Valor exacto sin Z para el POST
             actualizarBotonConfirmar();
         });
 
-        slotsContainer.appendChild(btn);
+        contenedores.get(isoString).appendChild(btn);
     });
 }
 
@@ -272,6 +306,94 @@ function actualizarBotonConfirmar() {
         state.selectedSlotISO
     );
     btnConfirmar.disabled = !listo;
+    actualizarResumenReserva();
+}
+
+// ---------- Presentación: resumen lateral, pasos completados y atajos de fecha ----------
+
+const ICONO_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICONO_RELOJ = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const fmtFechaResumen = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtChipDia = new Intl.DateTimeFormat('es-MX', { weekday: 'short' });
+const fmtChipMes = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+
+function fijarResumen(id, valor) {
+    const dd = document.getElementById(id);
+    dd.textContent = valor || 'Sin elegir';
+    dd.classList.toggle('is-empty', !valor);
+    document.querySelector(`.step-card[data-step="${dd.parentElement.dataset.sum}"]`)?.classList.toggle('is-done', Boolean(valor));
+}
+
+function actualizarResumenReserva() {
+    const s = state.selectedService;
+    fijarResumen('sum-servicio', s ? `${s.name} · ${s.duracion_minutos} min` : '');
+    fijarResumen('sum-barbero', state.selectedBarber?.name || '');
+    let fecha = '';
+    if (state.selectedDate) {
+        const texto = fmtFechaResumen.format(parseFechaLocal(state.selectedDate));
+        fecha = texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+    fijarResumen('sum-fecha', fecha);
+    fijarResumen('sum-hora', state.selectedSlotISO ? formatearHoraAmigable(state.selectedSlotISO) : '');
+    document.getElementById('sum-total').textContent = s ? money.format(s.price) : '—';
+
+    const faltan = [
+        !state.selectedService && 'servicio',
+        !state.selectedBarber && 'barbero',
+        !state.selectedDate && 'fecha',
+        !state.selectedSlotISO && 'horario'
+    ].filter(Boolean);
+    const hint = document.getElementById('confirm-hint');
+    if (faltan.length) {
+        hint.textContent = `Falta elegir: ${faltan.join(', ')}.`;
+    } else if (!getToken()) {
+        hint.textContent = 'Te pediremos iniciar sesión para confirmar.';
+    } else {
+        hint.textContent = 'Recibirás una notificación cuando la barbería la confirme.';
+    }
+}
+
+/**
+ * Atajos para los próximos días hábiles. Solo rellenan el input de fecha y disparan su
+ * evento "change", así que la validación y la carga de horarios son las de siempre.
+ */
+function construirAtajosFecha() {
+    const contenedor = document.getElementById('date-chips');
+    const dia = new Date();
+    dia.setHours(0, 0, 0, 0);
+    const chips = [];
+    while (chips.length < 8) {
+        if (dia.getDay() !== 0) {
+            const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+            const esHoy = chips.length === 0 && dia.toDateString() === new Date().toDateString();
+            chips.push(`
+                <button type="button" class="date-chip" data-fecha="${iso}" aria-pressed="false"
+                        aria-label="${escaparHTML(fmtFechaLarga.format(dia))}">
+                    <span class="chip-weekday">${esHoy ? 'Hoy' : fmtChipDia.format(dia).replace('.', '')}</span>
+                    <span class="chip-day">${dia.getDate()}</span>
+                    <span class="chip-month">${fmtChipMes.format(dia).replace('.', '')}</span>
+                </button>`);
+        }
+        dia.setDate(dia.getDate() + 1);
+    }
+    contenedor.innerHTML = chips.join('');
+
+    contenedor.addEventListener('click', (e) => {
+        const chip = e.target.closest('.date-chip');
+        if (!chip) return;
+        fechaInput.value = chip.dataset.fecha;
+        fechaInput.dispatchEvent(new Event('change'));
+    });
+
+    // Refleja en los atajos la fecha elegida (desde un atajo o desde el calendario)
+    fechaInput.addEventListener('change', () => {
+        contenedor.querySelectorAll('.date-chip').forEach(c => {
+            const activo = c.dataset.fecha === fechaInput.value;
+            c.classList.toggle('selected', activo);
+            c.setAttribute('aria-pressed', String(activo));
+        });
+        actualizarResumenReserva();
+    });
 }
 
 // Envío de la cita al backend
@@ -402,5 +524,6 @@ btnNuevaCita.addEventListener('click', () => {
     bookingSuccess.hidden = true;
     bookingHeader.hidden = false;
     bookingFlow.hidden = false;
+    actualizarBotonConfirmar(); // sin horario elegido, el botón vuelve a deshabilitarse
     intentarCargarHorarios();
 });
