@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas | GROVE</title>
+    <!-- Estilos compartidos + estilos propios del dashboard -->
+    <link rel="stylesheet" href="../../css/admin-shared.css">
+    <link rel="stylesheet" href="../../css/admin-estadisticas.css">
+</head>
+<body class="stats-locked">
+    <header>
+        <nav id="navbar">
+            <div class="logo">
+                <img loading="lazy" src="../../assets/imgs/Logogrove.jpg" alt="Logo de Grove">
+                <h1>GROVE <span class="admin-tag">ADMIN</span></h1>
+            </div>
+            <div class="nav-links">
+                <a href="adminindex.html">Panel Admin</a>
+                <a href="estadisticas.html" class="active">Estadísticas</a>
+                <a href="citas.html">Citas</a>
+                <a href="servicios.html">Servicios</a>
+                <a href="barberos.html">Barberos</a>
+                <a href="../../index.html">Ver Sitio</a>
+                <a href="#" id="btn-logout">Cerrar sesión</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-wrapper stats-wrapper">
+        <div class="page-header reveal">
+            <div>
+                <h2>Estadísticas de la barbería</h2>
+                <p>Periodo: <strong id="rango-label">—</strong></p>
+            </div>
+            <span class="live-pill" id="estado-carga"><span class="dot"></span>Actualizado</span>
+        </div>
+
+        <div id="alert-box" class="alert-box" hidden></div>
+
+        <!-- Selector de periodo -->
+        <section class="filters-panel stats-filters reveal" aria-label="Seleccionar periodo">
+            <div class="segmented" role="tablist" id="periodo-tabs">
+                <span class="segmented-thumb" aria-hidden="true"></span>
+                <button type="button" role="tab" data-periodo="dia">Día</button>
+                <button type="button" role="tab" data-periodo="semana">Semana</button>
+                <button type="button" role="tab" data-periodo="mes" class="active">Mes</button>
+                <button type="button" role="tab" data-periodo="personalizado">Personalizado</button>
+            </div>
+
+            <div class="range-controls" id="ref-controls">
+                <button type="button" class="btn-nav" id="btn-prev" aria-label="Periodo anterior">&#8249;</button>
+                <input type="date" id="fecha-ref" aria-label="Fecha de referencia">
+                <button type="button" class="btn-nav" id="btn-next" aria-label="Periodo siguiente">&#8250;</button>
+                <button type="button" class="btn-secondary btn-hoy" id="btn-hoy">Hoy</button>
+            </div>
+
+            <div class="range-controls custom-range" id="custom-controls" hidden>
+                <label>Desde <input type="date" id="fecha-desde"></label>
+                <label>Hasta <input type="date" id="fecha-hasta"></label>
+            </div>
+        </section>
+
+        <!-- Tarjetas KPI -->
+        <section class="kpi-grid" aria-label="Indicadores clave">
+            <article class="kpi-card kpi-main reveal">
+                <span class="kpi-label">Ingresos del periodo</span>
+                <strong class="kpi-value" id="kpi-ingresos" data-format="money">$0</strong>
+                <span class="kpi-sub" id="kpi-ingresos-sub">Citas confirmadas y completadas</span>
+            </article>
+            <article class="kpi-card reveal">
+                <span class="kpi-label">Total de citas</span>
+                <strong class="kpi-value" id="kpi-citas">0</strong>
+                <span class="kpi-sub" id="kpi-citas-sub">—</span>
+            </article>
+            <article class="kpi-card reveal">
+                <span class="kpi-label">Clientes atendidos</span>
+                <strong class="kpi-value" id="kpi-clientes">0</strong>
+                <span class="kpi-sub" id="kpi-clientes-sub">—</span>
+            </article>
+            <article class="kpi-card reveal">
+                <span class="kpi-label">Ticket promedio</span>
+                <strong class="kpi-value" id="kpi-ticket" data-format="money">$0</strong>
+                <span class="kpi-sub">Ingreso por cita atendida</span>
+            </article>
+        </section>
+
+        <!-- Gráficas -->
+        <section class="charts-grid">
+            <article class="chart-card chart-wide reveal">
+                <header class="chart-head">
+                    <h3>Ingresos en el tiempo</h3>
+                    <span class="chart-meta" id="meta-ingresos"></span>
+                </header>
+                <div class="chart-box"><canvas id="chart-ingresos"></canvas></div>
+            </article>
+
+            <article class="chart-card reveal">
+                <header class="chart-head">
+                    <h3>Servicios más demandados</h3>
+                    <span class="chart-meta">Reservas no canceladas</span>
+                </header>
+                <div class="chart-box">
+                    <canvas id="chart-servicios"></canvas>
+                    <p class="chart-empty" id="empty-servicios" hidden>Sin reservas en este periodo</p>
+                </div>
+            </article>
+
+            <article class="chart-card reveal">
+                <header class="chart-head">
+                    <h3>Clientes atendidos por día</h3>
+                    <span class="chart-meta" id="meta-clientes"></span>
+                </header>
+                <div class="chart-box"><canvas id="chart-clientes"></canvas></div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Chart.js vía CDN (expone window.Chart) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module" src="../../js/admin/estadisticas.js"></script>
+</body>
+</html>
