@@ -5,23 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iniciar sesión</title>
   <link rel="stylesheet" href="/css/login.css" />
+  <link rel="stylesheet" href="/css/client-nav.css" />
 </head>
 <body>
   <header>
-        <nav id="navbar">
-            <div class="logo">
-                <img src="assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+        <nav id="navbar" class="site-nav" aria-label="Navegación principal"
+             data-session="auto" data-home="index.html">
+            <a class="logo" href="index.html" aria-label="GROVE, ir al inicio">
+                <img src="assets/imgs/Logogrove.jpg" alt="" />
                 <h1>GROVE</h1>
-            </div>
-            <div class="nav-links">
+            </a>
+            <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-menu">
                 <a href="index.html">Inicio</a>
-                <a href="#servicios">Servicios</a>
+                <a href="index.html#Servicios">Servicios</a>
                 <a href="pages/agendar.html">Agendar</a>
-                <a href="#">Ubicación</a>
-                <a href="#">Horario</a>
-                <a href="signup.html" class="linregister" >Registrarse</a>
-                <a href="login.html" class="linlogin">Iniciar sesión</a> 
-                
+                <a href="pages/mis-citas.html" data-auth hidden>Mis citas</a>
+                <a href="signup.html" class="linregister" data-guest>Registrarse</a>
+                <a href="login.html" class="linlogin nav-cta active" aria-current="page" data-guest>Iniciar sesión</a>
+                <a href="#" class="nav-cta-outline" data-auth data-logout hidden>Cerrar sesión</a>
             </div>
         </nav>
      
@@ -36,5 +40,6 @@
     </form>
   </div>
 </body>
+<script type="module" src="js/client-nav.js"></script>
 <script type="module" src="js/login.js"></script>
 </html>

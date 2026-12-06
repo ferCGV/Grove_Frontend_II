@@ -6,20 +6,24 @@
     <title>Agendar Cita | GROVE</title>
     <!-- Nota el ../ porque estamos dentro de la carpeta pages/ -->
     <link rel="stylesheet" href="../css/agendar.css">
+    <link rel="stylesheet" href="../css/client-nav.css">
 </head>
 <body>
     <header>
-        <nav id="navbar">
-            <div class="logo">
-                <img loading="lazy" src="../assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+        <nav id="navbar" class="site-nav" aria-label="Navegación principal">
+            <a class="logo" href="../index.html" aria-label="GROVE, ir al inicio">
+                <img src="../assets/imgs/Logogrove.jpg" alt="" />
                 <h1>GROVE</h1>
-            </div>
-            <div class="nav-links">
+            </a>
+            <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-menu">
                 <a href="../index.html">Inicio</a>
                 <a href="../index.html#Servicios">Servicios</a>
-                <a href="agendar.html" class="active">Agendar</a>
+                <a href="agendar.html" class="active" aria-current="page">Agendar</a>
                 <a href="mis-citas.html" id="nav-mis-citas" hidden>Mis citas</a>
-                <a href="/login.html" id="nav-login">Iniciar sesión</a>
+                <a href="/login.html" id="nav-login" class="nav-cta">Iniciar sesión</a>
             </div>
         </nav>
     </header>
@@ -105,6 +109,7 @@
     </main>
 
     <!-- type="module" es indispensable para poder usar import/export -->
+    <script type="module" src="../js/client-nav.js"></script>
     <script type="module" src="../js/agendar.js"></script>
 </body>
 </html>

@@ -1,99 +1,93 @@
-const nav = document.querySelector('.nav-links');
-const register = document.querySelector('.linregister');
-const login = document.querySelector('.linlogin');
+// js/index.js — Página pública: catálogo de servicios dinámico
+// Los servicios vienen de GET /services/, el mismo endpoint que usa el panel de administración,
+// así que cualquier alta, edición o baja del admin se refleja aquí al cargar la página.
+// (La sesión y el menú del navbar los gestiona js/client-nav.js.)
+import { apiFetch } from './api.js';
 
-const CURRENT_USER_URL = 'http://127.0.0.1:8000/users/me';
+const grid = document.getElementById('services-grid');
+const emptyState = document.getElementById('services-empty');
+const errorState = document.getElementById('services-error');
+const errorMsg = document.getElementById('services-error-msg');
 
-async function current_user() {
-    const token = localStorage.getItem('token');
+const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
 
-    const response = await fetch(CURRENT_USER_URL, {
-        method: 'GET',
-        headers: {
-            'Authorization': `Bearer ${token}`
+function escaparHTML(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+function formatearDuracion(minutos) {
+    if (!minutos) return '';
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    if (!h) return `${m} min`;
+    return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+async function cargarServicios() {
+    grid.setAttribute('aria-busy', 'true');
+    try {
+        const servicios = await apiFetch('/services/');
+        errorState.hidden = true;
+        renderServicios(Array.isArray(servicios) ? servicios : []);
+    } catch (error) {
+        // Si ya había tarjetas (recarga en segundo plano) las dejamos; si no, mostramos el error
+        if (!grid.querySelector('.service-card:not(.is-skeleton)')) {
+            grid.hidden = true;
+            emptyState.hidden = true;
+            errorMsg.textContent = error.message;
+            errorState.hidden = false;
         }
-    });
-
-    if (!response.ok) {
-        // Token inválido, vencido o falso: se descarta
-        localStorage.removeItem('token');
-        return null;
+    } finally {
+        grid.setAttribute('aria-busy', 'false');
     }
-
-    return await response.json();
 }
 
-function isAdmin(rol) {
-    return rol === 'admin';
-}
-
-function showGuestLinks() {
-    register.style.display = 'inline';
-    login.style.display = 'inline';
-}
-
-function addLogoutLink() {
-    const logoutLink = document.createElement('a');
-    logoutLink.textContent = 'Cerrar Sesion';
-    logoutLink.style.cursor = 'pointer';
-    nav.appendChild(logoutLink);
-
-    logoutLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        const confirmLogout = confirm('¿Estás seguro de que deseas cerrar tu sesión?');
-        if (confirmLogout) {
-            localStorage.removeItem('token');
-            window.location.href = 'index.html';
-        }
-    });
-}
-
-async function LoadPage() {
-    const token = localStorage.getItem('token');
-
-    if (!token || token === 'undefined') {
-        localStorage.removeItem('token');
-        showGuestLinks();
+function renderServicios(servicios) {
+    if (servicios.length === 0) {
+        grid.innerHTML = '';
+        grid.hidden = true;
+        emptyState.hidden = false;
         return;
     }
 
-    const userData = await current_user();
-
-    if (!userData) {
-        showGuestLinks();
-        return;
-    }
-
-    if (isAdmin(userData.rol)) {
-        window.location.href = '/pages/admin/adminindex.html';
-        return;
-    }
-
-    register.style.display = 'none';
-    login.style.display = 'none';
-    addLogoutLink();
+    emptyState.hidden = true;
+    grid.hidden = false;
+    grid.innerHTML = servicios.map((s, i) => `
+        <article class="service-card" style="--i:${i}">
+            <div class="service-body">
+                <h3>${escaparHTML(s.name)}</h3>
+                ${s.description ? `<p>${escaparHTML(s.description)}</p>` : ''}
+            </div>
+            <div class="service-foot">
+                <div class="service-meta">
+                    <span class="service-price">${money.format(s.price)}</span>
+                    ${s.duracion_minutos ? `
+                    <span class="service-duration">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        ${formatearDuracion(s.duracion_minutos)}
+                    </span>` : ''}
+                </div>
+                <a class="btn btn-primary btn-sm" href="pages/agendar.html?servicio=${encodeURIComponent(s.id)}"
+                   aria-label="Agendar ${escaparHTML(s.name)}">Agendar</a>
+            </div>
+        </article>
+    `).join('');
 }
 
-LoadPage();
-
-document.addEventListener('DOMContentLoaded', () => {
-    const token = localStorage.getItem('token');
-    const linkMisCitas = document.getElementById('nav-mis-citas');
-    const linkLogin = document.querySelector('.linlogin');
-    const linkRegister = document.querySelector('.linregister');
-
-    if (token && linkMisCitas) {
-        linkMisCitas.hidden = false;
-        // Opcional: ocultar "Registrarse" y cambiar "Iniciar sesión" si ya entró
-        if (linkRegister) linkRegister.hidden = true;
-        if (linkLogin) {
-            linkLogin.textContent = 'Cerrar sesión';
-            linkLogin.href = '#';
-            linkLogin.addEventListener('click', (e) => {
-                e.preventDefault();
-                localStorage.removeItem('token');
-                window.location.reload();
-            });
-        }
-    }
+document.getElementById('services-retry').addEventListener('click', () => {
+    errorState.hidden = true;
+    grid.hidden = false;
+    cargarServicios();
 });
+
+// Al volver a la pestaña (p. ej. tras editar servicios en el panel) se refresca el catálogo
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') cargarServicios();
+});
+
+cargarServicios();

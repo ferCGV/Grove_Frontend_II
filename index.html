@@ -1,158 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>GROVE | Barbería</title>
     <link rel="stylesheet" href="css/index.css">
-    <link rel="stylesheet" href="/css/services.css">
-    <link rel="stylesheet" href="/css/slider2.css">
+    <link rel="stylesheet" href="css/client-nav.css">
 </head>
 <body>
     <header>
-        <nav id="navbar">
-            <div class="logo">
-                <img loading="lazy" src="assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+        <nav id="navbar" class="site-nav is-transparent" aria-label="Navegación principal"
+             data-session="auto" data-admin-redirect="/pages/admin/adminindex.html" data-home="index.html">
+            <a class="logo" href="index.html" aria-label="GROVE, ir al inicio">
+                <img src="assets/imgs/Logogrove.jpg" alt="" />
                 <h1>GROVE</h1>
-            </div>
-            <div class="nav-links">
-                <a href="index.html">Inicio</a>
+            </a>
+            <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-menu">
+                <a href="index.html" class="active" aria-current="page">Inicio</a>
                 <a href="#Servicios">Servicios</a>
-                <a href="signup.html" class="linregister">Registrarse</a>
-                <a href="login.html" class="linlogin">Iniciar sesión</a> 
                 <a href="pages/agendar.html">Agendar</a>
-                <a href="pages/mis-citas.html" id="nav-mis-citas" hidden>Mis citas</a>
-      
+                <a href="pages/mis-citas.html" id="nav-mis-citas" data-auth hidden>Mis citas</a>
+                <a href="signup.html" class="linregister" data-guest>Registrarse</a>
+                <a href="login.html" class="linlogin nav-cta" data-guest>Iniciar sesión</a>
+                <a href="#" class="nav-cta-outline" data-auth data-logout hidden>Cerrar sesión</a>
             </div>
         </nav>
     </header>
 
-    <!-- Portada principal -->
-  <section id="pantallainc" class="hero">
-    <div class="portada">
-      <h2>Elige tu servicio</h2>
-      <p>Cuidamos tu apariencia</p>
-    </div>
-  </section>
-
-
-  
-
-  <section id="Servicios" class="servicios-container">
-
-    <div class="servicio">
-      <div class="info">
-        <h2>Corte de cabello</h2>
-        <ul>
-          <li>Normal o Fade</li>
-          <li>Peinado con cera o gel</li>
-          <li>Masaje relajante express</li>
-          <li>Agua de cortesía</li>
-        </ul>
-        <p class="precio">Todo por <strong>$120</strong></p>
-        <button type="button" onclick="window.location.href='pages/agendar.html'">Agendar</button>
-      </div>
-      <div class="slider">
-        <div class="container">
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/haircut - Copy.webp" alt="">
+    <main>
+        <!-- Portada principal -->
+        <section id="pantallainc" class="hero">
+            <div class="hero-content">
+                <span class="hero-eyebrow">Barbería Grove</span>
+                <h2>Elige tu servicio</h2>
+                <p>Cuidamos tu apariencia con cortes, barba y cuidado facial a tu medida.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-light" href="pages/agendar.html">Agendar cita</a>
+                    <a class="btn btn-ghost" href="#Servicios">Ver servicios</a>
+                </div>
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-jibarofoto-1453005.webp" alt="">
+        </section>
+
+        <!-- Servicios: se generan desde GET /services/ (los mismos que gestiona el administrador) -->
+        <section id="Servicios" class="section services-section" aria-labelledby="servicios-title">
+            <div class="section-head">
+                <span class="eyebrow">Servicios</span>
+                <h2 id="servicios-title">Nuestros servicios</h2>
+                <p>Precios y duración siempre actualizados. Elige uno y agenda en segundos.</p>
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-zvolskiy-1805600.webp" alt="">
+
+            <div id="services-grid" class="services-grid" aria-live="polite" aria-busy="true">
+                <!-- Esqueletos mientras carga -->
+                <div class="service-card is-skeleton" aria-hidden="true"></div>
+                <div class="service-card is-skeleton" aria-hidden="true"></div>
+                <div class="service-card is-skeleton" aria-hidden="true"></div>
             </div>
-        </div>
-        <div class="buttons">
-            <button class="arrows"><</button>
-            <button class="arrows">></button>
-        </div>
 
-      </div>
-    </div>
-
-    <div class="servicio">
-      <div class="info">
-        <h2>Barba</h2>
-        <ul>
-          <li>Afeitado o delineado</li>
-          <li>Rebajado de barba y bigote</li>
-          <li>Ritual de toallas (fría y caliente)</li>
-          <li>Exfoliación facial</li>
-          <li>Agua de cortesía</li>
-        </ul>
-        <p class="precio">Todo por <strong>$120</strong></p>
-        <button type="button" onclick="window.location.href='pages/agendar.html'">Agendar</button>
-      </div>
-
-      <div class="slider">
-        <div class="container">
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-nickoloui-1319461.webp" alt="">
+            <div id="services-empty" class="services-state" hidden>
+                <strong>Aún no hay servicios disponibles</strong>
+                <span>Vuelve pronto: estamos preparando nuestro catálogo.</span>
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-pavel-danilyuk-7518713.webp" alt="">
+
+            <div id="services-error" class="services-state is-error" hidden>
+                <strong>No pudimos cargar los servicios</strong>
+                <span id="services-error-msg"></span>
+                <button type="button" id="services-retry" class="btn btn-outline">Reintentar</button>
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-shkrabaanthony-4625619.webp" alt="">
-            </div> 
-        </div>
-        <div class="buttons">
-            <button class="arrows"><</button>
-            <button class="arrows">></button>
-        </div>
+        </section>
 
-      </div>
-
-    </div>
-
-    <div class="servicio">
-      <div class="info">
-        <h2>Limpieza facial</h2>
-        <ul>
-          <li>Vapor de ozono</li>
-          <li>Exfoliación</li>
-          <li>Mascarilla de puntos negros</li>
-          <li>Masaje Facial</li>
-          <li>Limpieza</li>
-          <li>Hidratación</li>
-        </ul>
-        <p class="precio">Todo por <strong>$120</strong></p>
-        <button type="button" onclick="window.location.href='pages/agendar.html'">Agendar</button>
-      </div>
-      
-      <div class="slider">
-        <div class="container">
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-theshuttervision-12302331.webp" alt="">
+        <!-- Galería de trabajos -->
+        <section class="section gallery-section" aria-labelledby="galeria-title">
+            <div class="section-head">
+                <span class="eyebrow">Nuestro trabajo</span>
+                <h2 id="galeria-title">Estilo en cada detalle</h2>
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-rdne-7697486.webp" alt="">
+            <div class="gallery">
+                <img loading="lazy" src="assets/imgs/haircut - Copy.webp" alt="Corte de cabello terminado">
+                <img loading="lazy" src="assets/imgs/pexels-nickoloui-1319461.webp" alt="Arreglo de barba">
+                <img loading="lazy" src="assets/imgs/pexels-jibarofoto-1453005.webp" alt="Barbero realizando un corte">
+                <img loading="lazy" src="assets/imgs/pexels-theshuttervision-12302331.webp" alt="Cuidado facial">
+                <img loading="lazy" src="assets/imgs/pexels-pavel-danilyuk-7518713.webp" alt="Afeitado con navaja">
+                <img loading="lazy" src="assets/imgs/pexels-zvolskiy-1805600.webp" alt="Herramientas de barbería">
             </div>
-            <div class="images">
-                <img loading="lazy"  src="assets/imgs/pexels-gianfranco-montoya-bravo-883351457-19762215.webp" alt="">
+        </section>
+
+        <!-- Llamado a la acción -->
+        <section class="section cta-section">
+            <div class="cta-card">
+                <div>
+                    <h2>¿Listo para tu próximo corte?</h2>
+                    <p>Abrimos de lunes a sábado, de 9:00 a 19:00.</p>
+                </div>
+                <a class="btn btn-light" href="pages/agendar.html">Agendar ahora</a>
             </div>
-        </div>
-        <div class="buttons">
-            <button class="arrows"><</button>
-            <button class="arrows">></button>
-        </div>
+        </section>
+    </main>
 
-      </div>
-      
-    </div>
+    <footer class="site-footer">
+        <span class="footer-brand">GROVE</span>
+        <span>Barbería · Lunes a sábado, 9:00 – 19:00</span>
+    </footer>
 
-  </section>
-
-  
-    
+    <script type="module" src="js/client-nav.js"></script>
+    <script type="module" src="js/index.js"></script>
 </body>
-
-<script src="js/index.js"></script>
-<script src="/js/slider.js" ></script>
 </html>
-
-
-
-    

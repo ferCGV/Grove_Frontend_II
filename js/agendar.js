@@ -99,10 +99,23 @@ async function cargarServicios() {
     try {
         state.services = await apiFetch('/services/');
         renderServicios();
+        preseleccionarServicioDesdeURL();
     } catch (error) {
         servicesGrid.innerHTML = '';
         showAlert(alertBox, error.message);
     }
+}
+
+/**
+ * Si se llega desde una tarjeta del inicio (agendar.html?servicio=ID), deja ese servicio elegido.
+ */
+function preseleccionarServicioDesdeURL() {
+    const id = Number(new URLSearchParams(window.location.search).get('servicio'));
+    if (!id) return;
+    const index = state.services.findIndex(s => s.id === id);
+    if (index === -1) return; // El servicio ya no existe: el usuario elige normalmente
+    const card = servicesGrid.querySelectorAll('.option-card')[index];
+    if (card) card.click();
 }
 
 function renderServicios() {

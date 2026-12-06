@@ -5,20 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mis Citas | GROVE</title>
     <link rel="stylesheet" href="../css/mis-citas.css">
+    <link rel="stylesheet" href="../css/client-nav.css">
 </head>
 <body>
     <header>
-        <nav id="navbar">
-            <div class="logo">
-                <img loading="lazy" src="../assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+        <nav id="navbar" class="site-nav" aria-label="Navegación principal">
+            <a class="logo" href="../index.html" aria-label="GROVE, ir al inicio">
+                <img src="../assets/imgs/Logogrove.jpg" alt="" />
                 <h1>GROVE</h1>
-            </div>
-            <div class="nav-links">
+            </a>
+            <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-menu">
                 <a href="../index.html">Inicio</a>
                 <a href="../index.html#Servicios">Servicios</a>
                 <a href="agendar.html">Agendar</a>
-                <a href="mis-citas.html" class="active">Mis citas</a>
-                <a href="#" id="btn-logout">Cerrar sesión</a>
+                <a href="mis-citas.html" class="active" aria-current="page">Mis citas</a>
+                <a href="#" id="btn-logout" class="nav-cta-outline">Cerrar sesión</a>
             </div>
         </nav>
     </header>
@@ -39,6 +43,7 @@
         </section>
     </main>
 
+    <script type="module" src="../js/client-nav.js"></script>
     <script type="module" src="../js/mis-citas.js"></script>
 </body>
 </html>

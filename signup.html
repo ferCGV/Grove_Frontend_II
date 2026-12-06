@@ -1,42 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Signup</title>
+    <title>Crear cuenta | GROVE</title>
     <link rel="stylesheet" href="css/signup.css">
+    <link rel="stylesheet" href="css/client-nav.css">
 </head>
 <body>
     <header>
-        <nav id="navbar">
-            <div class="logo">
-                <img src="assets/imgs/Logogrove.jpg" alt="Logo de Grove" />
+        <nav id="navbar" class="site-nav" aria-label="Navegación principal"
+             data-session="auto" data-home="index.html">
+            <a class="logo" href="index.html" aria-label="GROVE, ir al inicio">
+                <img src="assets/imgs/Logogrove.jpg" alt="" />
                 <h1>GROVE</h1>
-            </div>
-            <div class="nav-links">
+            </a>
+            <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-menu">
                 <a href="index.html">Inicio</a>
-                <a href="#servicios">Servicios</a>
+                <a href="index.html#Servicios">Servicios</a>
                 <a href="pages/agendar.html">Agendar</a>
-                <a href="#">Ubicación</a>
-                <a href="#">Horario</a>
-                <a href="signup.html" class="linregister" >Registrarse</a>
-                <a href="login.html" class="linlogin">Iniciar sesión</a>     
+                <a href="pages/mis-citas.html" data-auth hidden>Mis citas</a>
+                <a href="signup.html" class="linregister active" aria-current="page" data-guest>Registrarse</a>
+                <a href="login.html" class="linlogin nav-cta" data-guest>Iniciar sesión</a>
+                <a href="#" class="nav-cta-outline" data-auth data-logout hidden>Cerrar sesión</a>
             </div>
         </nav>
-     
     </header>
-    
-    <form action="" id="form" >
-        <h2>Registrate</h2>
-        <input id="nombre" type="text" placeholder="nombre" required>
-        <input id="email" type="email" placeholder="email" required>
-        <input id="telefono" type="tel" placeholder="telefono" required>
-        <input id="contraseña" type="password" placeholder="contraseña" required>
-        <button id="confirm"  type="submit">Confirmar</button>
-    </form>
-    
+
+    <main class="auth-layout">
+        <!-- Panel de marca (se oculta en pantallas pequeñas) -->
+        <aside class="auth-aside" aria-hidden="true">
+            <div class="auth-aside-content">
+                <span class="auth-eyebrow">Barbería Grove</span>
+                <p class="auth-quote">Agenda tu corte en segundos y lleva el control de tus citas.</p>
+                <ul class="auth-perks">
+                    <li>Elige servicio, barbero y horario</li>
+                    <li>Consulta y cancela tus citas</li>
+                    <li>Precios siempre actualizados</li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="auth-panel">
+            <form id="form" class="auth-card" novalidate>
+                <div class="auth-head">
+                    <h2>Regístrate</h2>
+                    <p>Crea tu cuenta para agendar tus citas.</p>
+                </div>
+
+                <div id="form-alert" class="form-alert" role="alert" hidden></div>
+
+                <div class="field">
+                    <label for="nombre">Nombre completo</label>
+                    <input id="nombre" type="text" placeholder="Ej. Carlos Pérez" autocomplete="name" required>
+                </div>
+
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input id="email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+                </div>
+
+                <div class="field">
+                    <label for="telefono">Teléfono</label>
+                    <input id="telefono" type="tel" placeholder="10 dígitos" inputmode="numeric"
+                           autocomplete="tel-national" pattern="[0-9]{10}" maxlength="10" required>
+                    <small class="field-hint">Solo números, 10 dígitos.</small>
+                </div>
+
+                <div class="field">
+                    <label for="contraseña">Contraseña</label>
+                    <div class="password-wrap">
+                        <input id="contraseña" type="password" placeholder="Crea una contraseña"
+                               autocomplete="new-password" required>
+                        <button type="button" class="toggle-pass" id="toggle-pass" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                    </div>
+                </div>
+
+                <button id="confirm" class="btn-submit" type="submit">Crear cuenta</button>
+
+                <p class="auth-switch">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+            </form>
+        </section>
+    </main>
+
+    <script type="module" src="js/client-nav.js"></script>
+    <script type="module" src="js/signup.js"></script>
 </body>
-
-
-<script type="module" src="js/signup.js"></script>
 </html>

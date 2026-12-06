@@ -1,47 +1,6 @@
-/* css/admin-shared.css — Sistema de diseño del panel de administración de Grove
-   Paleta base: verde bosque #003D2B · verde salvia #A8B8A8 · blanco grisáceo #F3F5F3 · blanco #FFFFFF */
+/* css/admin-shared.css — Sistema de diseño del panel de administración de Grove */
+@import url('grove-tokens.css');
 
-:root {
-  /* Marca */
-  --g-forest: #003D2B;
-  --g-forest-dark: #002A1E;
-  --g-forest-light: #0E5640;
-  --g-sage: #A8B8A8;
-  --g-sage-dark: #6E8270;
-  --g-sage-200: #D3DCD3;
-  --g-sage-100: #E8EDE8;
-  --g-sage-50: #F1F4F1;
-
-  /* Superficies y texto */
-  --g-bg: #F3F5F3;
-  --g-surface: #FFFFFF;
-  --g-border: #E2E7E2;
-  --g-border-strong: #C9D2C9;
-  --g-text: #17231D;
-  --g-text-2: #4A5750;
-  --g-muted: #7A867F;
-
-  /* Estados (tonos apagados para no romper la armonía) */
-  --st-pend-bg: #FBF3E1;  --st-pend-fg: #8A5F12;  --st-pend-dot: #D9A23A;
-  --st-conf-bg: #E4F0E8;  --st-conf-fg: #1E6B45;  --st-conf-dot: #3E9A68;
-  --st-comp-bg: #E6ECE9;  --st-comp-fg: #003D2B;  --st-comp-dot: #003D2B;
-  --st-canc-bg: #F8E9E7;  --st-canc-fg: #9A3A30;  --st-canc-dot: #C9584B;
-  --danger: #B4443A;
-  --danger-dark: #963229;
-
-  /* Forma y profundidad */
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(0, 61, 43, 0.05), 0 1px 3px rgba(0, 61, 43, 0.04);
-  --shadow-md: 0 6px 20px rgba(0, 61, 43, 0.07);
-  --shadow-lg: 0 18px 40px rgba(0, 42, 30, 0.18);
-  --ring: 0 0 0 3px rgba(168, 184, 168, 0.45);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --nav-h: 68px;
-}
 
 * {
   box-sizing: border-box;
