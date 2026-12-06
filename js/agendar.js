@@ -313,24 +313,94 @@ btnConfirmar.addEventListener('click', async () => {
     }
 });
 
+const bookingHeader = document.querySelector('.booking-header');
+const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
+const fmtFechaLarga = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtMesCorto = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+
+function escaparHTML(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+}
+
+/** "2026-11-20T14:30:00" -> Date local (sin conversión UTC) */
+function parseFechaLocal(isoSinZona) {
+    const [fechaParte, horaParte = '00:00'] = isoSinZona.split('T');
+    const [y, m, d] = fechaParte.split('-').map(Number);
+    const [h, min] = horaParte.split(':').map(Number);
+    return new Date(y, m - 1, d, h, min);
+}
+
 function mostrarResumenExito(cita) {
     bookingFlow.hidden = true;
+    bookingHeader.hidden = true;
     bookingSuccess.hidden = false;
 
+    const inicio = parseFechaLocal(cita.inicio);
+    const minutos = Math.round((parseFechaLocal(cita.fin) - inicio) / 60000);
+    const fechaTexto = fmtFechaLarga.format(inicio);
+    const precio = cita.precio ?? state.selectedService.price;
+    const estado = (cita.estado || 'pendiente').toLowerCase();
+    const estadoTexto = estado === 'pendiente' ? 'Pendiente de confirmación' : estado.charAt(0).toUpperCase() + estado.slice(1);
+
     citaResumen.innerHTML = `
-        <p><strong>Folio:</strong> #${cita.id}</p>
-        <p><strong>Servicio:</strong> ${state.selectedService.name} ($${state.selectedService.price})</p>
-        <p><strong>Barbero:</strong> ${state.selectedBarber.name}</p>
-        <p><strong>Fecha:</strong> ${state.selectedDate}</p>
-        <p><strong>Hora:</strong> ${formatearHoraAmigable(cita.inicio)}</p>
-        ${cita.notas ? `<p><strong>Notas:</strong> ${cita.notas}</p>` : ''}
+        <header class="ticket-head">
+            <div>
+                <span class="ticket-label">Servicio</span>
+                <h4>${escaparHTML(state.selectedService.name)}</h4>
+            </div>
+            <span class="ticket-price">${money.format(precio)}</span>
+        </header>
+
+        <div class="ticket-when">
+            <div class="when-badge" aria-hidden="true">
+                <span class="when-day">${inicio.getDate()}</span>
+                <span class="when-month">${fmtMesCorto.format(inicio).replace('.', '')}</span>
+            </div>
+            <div>
+                <p class="when-date">${fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1)}</p>
+                <p class="when-time">${formatearHoraAmigable(cita.inicio)} – ${formatearHoraAmigable(cita.fin)}</p>
+            </div>
+        </div>
+
+        <div class="ticket-divider" aria-hidden="true"></div>
+
+        <dl class="ticket-details">
+            <div>
+                <dt>Barbero</dt>
+                <dd>${escaparHTML(state.selectedBarber.name)}</dd>
+            </div>
+            <div>
+                <dt>Duración</dt>
+                <dd>${minutos} min</dd>
+            </div>
+            <div>
+                <dt>Folio</dt>
+                <dd>#${cita.id}</dd>
+            </div>
+            <div>
+                <dt>Estado</dt>
+                <dd><span class="status-pill status-${escaparHTML(estado)}">${escaparHTML(estadoTexto)}</span></dd>
+            </div>
+        </dl>
+
+        ${cita.notas ? `
+        <div class="ticket-notes">
+            <span class="ticket-label">Notas</span>
+            <p>${escaparHTML(cita.notas)}</p>
+        </div>` : ''}
     `;
+
+    window.scrollTo({ top: 0 });
+    bookingSuccess.focus({ preventScroll: true });
 }
 
 btnNuevaCita.addEventListener('click', () => {
     state.selectedSlotISO = '';
     notasInput.value = '';
     bookingSuccess.hidden = true;
+    bookingHeader.hidden = false;
     bookingFlow.hidden = false;
     intentarCargarHorarios();
 });

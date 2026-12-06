@@ -92,19 +92,27 @@
         </section>
 
         <!-- Vista de éxito (oculta hasta que el POST /appointments devuelva 201) -->
-        <section id="booking-success" class="booking-card success-card" hidden>
-            <div class="success-icon">✓</div>
-            <h3>¡Cita confirmada con éxito!</h3>
-            <p class="success-subtitle">Te esperamos en Grove Barbershop.</p>
-            
-            <div class="summary-box" id="cita-resumen">
-                <!-- Se llena dinámicamente con JS -->
+        <section id="booking-success" class="success-card" hidden aria-labelledby="success-title" tabindex="-1">
+            <div class="success-hero">
+                <div class="success-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </div>
+                <span class="success-eyebrow">Solicitud recibida</span>
+                <h3 id="success-title">¡Tu cita quedó agendada!</h3>
+                <p class="success-subtitle">Te avisaremos en cuanto la barbería la confirme. Puedes revisarla cuando quieras en <strong>Mis citas</strong>.</p>
             </div>
 
+            <!-- Detalle de la cita (lo llena agendar.js) -->
+            <article class="ticket" id="cita-resumen" aria-label="Detalle de tu cita"></article>
+
             <div class="success-actions">
-                <a href="mis-citas.html" class="btn-primary">Ver mis citas</a>
-                <button type="button" id="btn-nueva-cita" class="btn-secondary">Agendar otra cita</button>
+                <a href="mis-citas.html" class="success-btn success-btn-primary">
+                    Ver mis citas
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <button type="button" id="btn-nueva-cita" class="success-btn success-btn-secondary">Agendar otra cita</button>
             </div>
+            <a href="../index.html" class="success-home">Volver al inicio</a>
         </section>
     </main>
 

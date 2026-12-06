@@ -77,13 +77,32 @@
                 <span class="eyebrow">Nuestro trabajo</span>
                 <h2 id="galeria-title">Estilo en cada detalle</h2>
             </div>
-            <div class="gallery">
-                <img loading="lazy" src="assets/imgs/haircut - Copy.webp" alt="Corte de cabello terminado">
-                <img loading="lazy" src="assets/imgs/pexels-nickoloui-1319461.webp" alt="Arreglo de barba">
-                <img loading="lazy" src="assets/imgs/pexels-jibarofoto-1453005.webp" alt="Barbero realizando un corte">
-                <img loading="lazy" src="assets/imgs/pexels-theshuttervision-12302331.webp" alt="Cuidado facial">
-                <img loading="lazy" src="assets/imgs/pexels-pavel-danilyuk-7518713.webp" alt="Afeitado con navaja">
-                <img loading="lazy" src="assets/imgs/pexels-zvolskiy-1805600.webp" alt="Herramientas de barbería">
+            <!-- Versiones optimizadas (640/1280 px) en assets/imgs/galeria; se cargan al acercarse (js/index.js) -->
+            <div class="gallery" id="gallery">
+                <img data-srcset="assets/imgs/galeria/corte-terminado-640.webp 640w, assets/imgs/galeria/corte-terminado-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/corte-terminado-640.webp"
+                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 600px"
+                     width="1280" height="854" loading="lazy" decoding="async" alt="Corte de cabello terminado">
+                <img data-srcset="assets/imgs/galeria/arreglo-barba-640.webp 640w, assets/imgs/galeria/arreglo-barba-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/arreglo-barba-640.webp"
+                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                     width="1280" height="853" loading="lazy" decoding="async" alt="Arreglo de barba">
+                <img data-srcset="assets/imgs/galeria/barbero-corte-640.webp 640w, assets/imgs/galeria/barbero-corte-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/barbero-corte-640.webp"
+                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                     width="1280" height="853" loading="lazy" decoding="async" alt="Barbero realizando un corte">
+                <img data-srcset="assets/imgs/galeria/cuidado-facial-640.webp 640w, assets/imgs/galeria/cuidado-facial-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/cuidado-facial-640.webp"
+                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 600px"
+                     width="1280" height="1920" loading="lazy" decoding="async" alt="Cuidado facial">
+                <img data-srcset="assets/imgs/galeria/afeitado-navaja-640.webp 640w, assets/imgs/galeria/afeitado-navaja-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/afeitado-navaja-640.webp"
+                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 600px"
+                     width="1280" height="855" loading="lazy" decoding="async" alt="Afeitado con navaja">
+                <img data-srcset="assets/imgs/galeria/herramientas-640.webp 640w, assets/imgs/galeria/herramientas-1280.webp 1280w"
+                     data-src="assets/imgs/galeria/herramientas-640.webp"
+                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 600px"
+                     width="1280" height="854" loading="lazy" decoding="async" alt="Herramientas de barbería">
             </div>
         </section>
 

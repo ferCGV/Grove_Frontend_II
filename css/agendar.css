@@ -1,4 +1,5 @@
 /* css/agendar.css */
+@import url('grove-tokens.css');
 * {
     margin: 0;
     padding: 0;
@@ -319,38 +320,428 @@ textarea:focus {
     font-size: 0.95rem;
 }
 
-/* Tarjeta de éxito */
+/* ---------- Pantalla de éxito (tokens de grove-tokens.css) ---------- */
 .success-card {
+    max-width: 560px;
+    margin: 8px auto 0;
+    padding: 40px 36px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+    background-color: var(--g-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 60px rgba(0, 20, 14, 0.35);
+    font-family: var(--font);
+    color: var(--g-text);
+    animation: successIn 0.5s var(--ease) both;
+}
+
+.success-card[hidden] {
+    display: none;
+}
+
+.success-card:focus {
+    outline: none;
+}
+
+.success-hero {
     text-align: center;
 }
 
 .success-icon {
-    width: 60px;
-    height: 60px;
-    background-color: #dcfce7;
-    color: #15803d;
-    font-size: 2rem;
-    border-radius: 50%;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 15px;
+    border-radius: 50%;
+    background-color: var(--g-forest);
+    box-shadow: 0 0 0 8px var(--g-sage-100);
+    animation: iconPop 0.55s var(--ease) 0.15s both;
 }
 
-.summary-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 20px;
-    margin: 20px 0;
-    text-align: left;
-    line-height: 1.8;
+.success-icon svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: checkDraw 0.45s ease 0.45s forwards;
 }
 
-.success-actions {
+.success-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--g-sage-dark);
+}
+
+.success-hero h3 {
+    font-size: clamp(24px, 4vw, 28px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--g-forest);
+    margin-bottom: 8px;
+}
+
+.success-subtitle {
+    max-width: 400px;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--g-text-2);
+}
+
+.success-subtitle strong {
+    color: var(--g-forest);
+    font-weight: 600;
+}
+
+/* Ticket con los datos de la cita */
+.ticket {
+    border: 1px solid var(--g-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--g-bg);
+    overflow: hidden;
+}
+
+.ticket-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background-color: var(--g-forest);
+    color: #ffffff;
+}
+
+.ticket-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--g-muted);
+}
+
+.ticket-head .ticket-label {
+    color: var(--g-sage);
+}
+
+.ticket-head h4 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.ticket-price {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: rgba(168, 184, 168, 0.2);
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ticket-when {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px 18px;
+    background-color: var(--g-surface);
+}
+
+.when-badge {
+    flex-shrink: 0;
+    width: 60px;
+    padding: 8px 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    line-height: 1.05;
+    border-radius: var(--radius);
+    background-color: var(--g-sage-50);
+    border: 1px solid var(--g-sage-200);
+    color: var(--g-forest);
+}
+
+.when-day {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.when-month {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--g-sage-dark);
+}
+
+.when-date {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.when-time {
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--g-text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Línea perforada con muescas, estilo boleto */
+.ticket-divider {
+    position: relative;
+    height: 1px;
+    margin: 0 18px;
+    border-top: 2px dashed var(--g-border);
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--g-surface);
+    border: 1px solid var(--g-border);
+}
+
+.ticket-divider::before {
+    left: -28px;
+}
+
+.ticket-divider::after {
+    right: -28px;
+}
+
+.ticket-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    padding: 18px 22px 20px;
+}
+
+.ticket-details dt {
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--g-muted);
+}
+
+.ticket-details dd {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--g-text);
+    overflow-wrap: anywhere;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: var(--st-pend-bg);
+    color: var(--st-pend-fg);
+}
+
+.status-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.status-pill.status-confirmada {
+    background-color: var(--st-conf-bg);
+    color: var(--st-conf-fg);
+}
+
+.ticket-notes {
+    margin: 0 22px 20px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--g-surface);
+    border: 1px solid var(--g-border);
+}
+
+.ticket-notes p {
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--g-text-2);
+    overflow-wrap: anywhere;
+}
+
+/* Acciones */
+.success-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.success-btn {
+    min-height: 50px;
+    padding: 12px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.success-btn:active {
+    transform: translateY(1px);
+}
+
+.success-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+.success-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s var(--ease);
+}
+
+.success-btn-primary {
+    border: 1px solid var(--g-forest);
+    background-color: var(--g-forest);
+    color: #ffffff;
+}
+
+.success-btn-primary:hover {
+    background-color: var(--g-forest-light);
+}
+
+.success-btn-primary:hover svg {
+    transform: translateX(3px);
+}
+
+.success-btn-secondary {
+    border: 1px solid var(--g-border-strong);
+    background-color: var(--g-surface);
+    color: var(--g-forest);
+}
+
+.success-btn-secondary:hover {
+    border-color: var(--g-sage);
+    background-color: var(--g-sage-50);
+}
+
+.success-home {
+    align-self: center;
+    margin-top: -10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--g-muted);
+    text-decoration: none;
+}
+
+.success-home:hover {
+    color: var(--g-forest);
+    text-decoration: underline;
+}
+
+.success-home:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+}
+
+@keyframes successIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes iconPop {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes checkDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 560px) {
+    .success-card {
+        padding: 30px 18px 22px;
+        gap: 22px;
+    }
+
+    .ticket-head,
+    .ticket-when,
+    .ticket-details {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .ticket-head h4 {
+        font-size: 19px;
+    }
+
+    .ticket-notes {
+        margin: 0 18px 18px;
+    }
+
+    .ticket-details > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .success-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .success-card,
+    .success-icon {
+        animation: none;
+    }
+
+    .success-icon svg {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
 }
 
 /* Responsive móvil */

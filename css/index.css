@@ -116,7 +116,7 @@ img {
     linear-gradient(180deg, rgba(0, 30, 21, 0.75) 0%, rgba(0, 30, 21, 0) 22%),
     linear-gradient(90deg, rgba(0, 30, 21, 0.7) 0%, rgba(0, 30, 21, 0.15) 70%),
     linear-gradient(180deg, rgba(0, 30, 21, 0.35) 0%, rgba(0, 30, 21, 0.3) 40%, rgba(0, 42, 30, 0.88) 100%),
-    url('../assets/imgs/groveouts.png') no-repeat center / cover;
+    url('../assets/imgs/groveouts.webp') no-repeat center / cover;
   background-color: var(--g-forest-dark);
   color: #ffffff;
 }
@@ -357,7 +357,14 @@ img {
   height: 100%;
   object-fit: cover;
   border-radius: var(--radius);
-  transition: transform 0.4s var(--ease), filter 0.4s ease;
+  /* Placeholder salvia mientras la imagen llega; aparece con un fundido suave */
+  background-color: var(--g-sage-100);
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.4s var(--ease), filter 0.4s ease;
+}
+
+.gallery img.is-loaded {
+  opacity: 1;
 }
 
 .gallery img:hover {

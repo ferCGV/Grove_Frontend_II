@@ -91,3 +91,32 @@ document.addEventListener('visibilitychange', () => {
 });
 
 cargarServicios();
+
+// ---------- Galería "Nuestro trabajo": carga diferida ----------
+// Las imágenes no tienen src en el HTML: se asigna cuando la galería está a ~300 px de
+// entrar en pantalla. (El loading="lazy" nativo no basta aquí: Chrome precarga hasta
+// ~1250–2500 px antes del viewport, y la galería queda dentro de ese margen.)
+function cargarImagen(img) {
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+    img.addEventListener('error', () => img.classList.add('is-loaded'), { once: true });
+    img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+}
+
+function iniciarGaleria() {
+    const imgs = [...document.querySelectorAll('#gallery img[data-src]')];
+    if (!('IntersectionObserver' in window)) {
+        imgs.forEach(cargarImagen);
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            cargarImagen(entry.target);
+            observer.unobserve(entry.target);
+        });
+    }, { rootMargin: '300px 0px' });
+    imgs.forEach((img) => observer.observe(img));
+}
+
+iniciarGaleria();
