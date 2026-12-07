@@ -1,7 +1,12 @@
 // js/api.js
 
-// Constante centralizada con la URL de tu backend en FastAPI
-export const API_BASE_URL = 'http://127.0.0.1:8000';
+// URL del backend en FastAPI.
+// En la computadora (localhost, 127.0.0.1 o abriendo el archivo directamente) se usa el backend local;
+// publicada en internet, la página usa el backend desplegado en Render.
+const BACKEND_LOCAL = 'http://127.0.0.1:8000';
+const BACKEND_PRODUCCION = 'https://grove-api-mcot.onrender.com';
+const ES_LOCAL = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+export const API_BASE_URL = ES_LOCAL ? BACKEND_LOCAL : BACKEND_PRODUCCION;
 const LOGIN_PAGE_URL = '/login.html';
 
 /**
