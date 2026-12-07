@@ -303,6 +303,8 @@ body {
 @media (max-width: 480px) {
   .auth-aside {
     min-height: 150px;
+    /* La tarjeta sube 40px sobre la franja: dejamos ese espacio libre bajo el texto */
+    padding-bottom: 56px;
   }
 
   .auth-eyebrow {
